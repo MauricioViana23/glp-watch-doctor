@@ -1,0 +1,68 @@
+export type AlertStatus = 'critical' | 'warning' | 'ok';
+
+export type Medication = 'Ozempic' | 'Wegovy' | 'Mounjaro' | 'Zepbound';
+
+export type SideEffectType = 
+  | 'nausea' 
+  | 'vomiting' 
+  | 'diarrhea' 
+  | 'constipation' 
+  | 'headache' 
+  | 'fatigue' 
+  | 'dizziness'
+  | 'abdominal_pain';
+
+export interface WeightRecord {
+  date: string;
+  weight: number;
+}
+
+export interface SideEffect {
+  id: string;
+  type: SideEffectType;
+  severity: number; // 1-10
+  date: string;
+  notes?: string;
+}
+
+export interface ActivityItem {
+  id: string;
+  type: 'weight_logged' | 'side_effect_reported' | 'check_in' | 'missed_dose' | 'dose_taken';
+  date: string;
+  description: string;
+  patientId: string;
+  patientName: string;
+}
+
+export interface Patient {
+  id: string;
+  name: string;
+  age: number;
+  sex: 'Male' | 'Female';
+  medication: Medication;
+  dose: string;
+  startDate: string;
+  initialWeight: number;
+  currentWeight: number;
+  targetWeight: number;
+  weightHistory: WeightRecord[];
+  sideEffects: SideEffect[];
+  adherenceRate: number; // 0-100
+  lastCheckIn: string;
+}
+
+export interface PatientWithAlert extends Patient {
+  status: AlertStatus;
+  alertReasons: string[];
+}
+
+export interface AddPatientFormData {
+  name: string;
+  age: number;
+  sex: 'Male' | 'Female';
+  medication: Medication;
+  dose: string;
+  initialWeight: number;
+  currentWeight: number;
+  targetWeight: number;
+}
