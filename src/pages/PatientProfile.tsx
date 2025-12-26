@@ -3,6 +3,10 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { usePatients } from '@/hooks/usePatients';
 import { getWeekNumber } from '@/lib/alertLogic';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import { ClinicalInsightCard } from '@/components/patient/ClinicalInsightCard';
+import { DoseTimeline } from '@/components/patient/DoseTimeline';
+import { SideEffectFrequency } from '@/components/patient/SideEffectFrequency';
+import { ActionableAlertCard } from '@/components/patient/ActionableAlertCard';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { 
@@ -167,6 +171,35 @@ export default function PatientProfile() {
         </CardContent>
       </Card>
 
+      {/* Clinical Insight Card - NEW */}
+      <div className="mb-6">
+        <ClinicalInsightCard patient={patient} />
+      </div>
+
+      {/* Actionable Alerts - NEW */}
+      {patient.enhancedAlerts && patient.enhancedAlerts.length > 0 && (
+        <div className="mb-6 space-y-3">
+          <h2 className="text-lg font-semibold text-foreground">Active Alerts</h2>
+          {patient.enhancedAlerts.map(alert => (
+            <ActionableAlertCard
+              key={alert.id}
+              alert={alert}
+              patientId={patient.id}
+              patientName={patient.name}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Treatment Journey Section - NEW */}
+      <div className="mb-6 space-y-4">
+        <h2 className="text-lg font-semibold text-foreground">Treatment Journey</h2>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <DoseTimeline doseHistory={patient.doseHistory} currentDose={patient.dose} />
+          <SideEffectFrequency patient={patient} />
+        </div>
+      </div>
+
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Weight Chart */}
         <Card className="lg:col-span-2">
@@ -217,7 +250,7 @@ export default function PatientProfile() {
         {/* Side Effects */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Side Effects</CardTitle>
+            <CardTitle className="text-base">Side Effects History</CardTitle>
           </CardHeader>
           <CardContent>
             {patient.sideEffects.length === 0 ? (
