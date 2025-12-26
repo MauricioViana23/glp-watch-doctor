@@ -67,6 +67,17 @@ export default {
           ok: "hsl(var(--status-ok))",
           "ok-foreground": "hsl(var(--status-ok-foreground))",
           "ok-bg": "hsl(var(--status-ok-bg))",
+          attention: "hsl(var(--status-attention))",
+          "attention-foreground": "hsl(var(--status-attention-foreground))",
+          "attention-bg": "hsl(var(--status-attention-bg))",
+          informational: "hsl(var(--status-informational))",
+          "informational-foreground": "hsl(var(--status-informational-foreground))",
+          "informational-bg": "hsl(var(--status-informational-bg))",
+        },
+        clinical: {
+          insight: "hsl(var(--clinical-insight))",
+          "insight-foreground": "hsl(var(--clinical-insight-foreground))",
+          "insight-bg": "hsl(var(--clinical-insight-bg))",
         },
         chart: {
           "1": "hsl(var(--chart-1))",
