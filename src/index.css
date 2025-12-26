@@ -48,6 +48,19 @@
     --status-ok: 142 71% 45%;
     --status-ok-foreground: 0 0% 100%;
     --status-ok-bg: 142 71% 95%;
+    
+    --status-attention: 38 92% 50%;
+    --status-attention-foreground: 38 92% 20%;
+    --status-attention-bg: 38 92% 95%;
+    
+    --status-informational: 200 80% 50%;
+    --status-informational-foreground: 200 80% 20%;
+    --status-informational-bg: 200 80% 95%;
+    
+    /* Clinical Insight */
+    --clinical-insight: 180 25% 35%;
+    --clinical-insight-foreground: 180 15% 15%;
+    --clinical-insight-bg: 180 20% 96%;
 
     /* Sidebar */
     --sidebar-background: 0 0% 100%;
@@ -108,6 +121,19 @@
     --status-ok: 142 71% 50%;
     --status-ok-foreground: 0 0% 100%;
     --status-ok-bg: 142 50% 15%;
+    
+    --status-attention: 38 92% 55%;
+    --status-attention-foreground: 38 92% 95%;
+    --status-attention-bg: 38 50% 15%;
+    
+    --status-informational: 200 80% 55%;
+    --status-informational-foreground: 200 80% 95%;
+    --status-informational-bg: 200 50% 15%;
+    
+    /* Clinical Insight - Dark */
+    --clinical-insight: 180 25% 50%;
+    --clinical-insight-foreground: 180 15% 90%;
+    --clinical-insight-bg: 180 20% 18%;
 
     --sidebar-background: 220 20% 12%;
     --sidebar-foreground: 210 20% 90%;

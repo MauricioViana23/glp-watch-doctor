@@ -43,6 +43,14 @@ export function usePatients() {
       sex: data.sex,
       medication: data.medication,
       dose: data.dose,
+      doseHistory: [
+        {
+          id: 'dose-0',
+          dose: data.dose,
+          date: new Date().toISOString().split('T')[0],
+          status: 'current',
+        },
+      ],
       startDate: new Date().toISOString().split('T')[0],
       initialWeight: data.initialWeight,
       currentWeight: data.currentWeight,
