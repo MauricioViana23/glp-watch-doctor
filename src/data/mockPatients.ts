@@ -1,4 +1,4 @@
-import { Patient, ActivityItem } from '@/types/patient';
+import { Patient, ActivityItem, DoseChange } from '@/types/patient';
 
 const generateWeightHistory = (
   startWeight: number,
@@ -40,6 +40,61 @@ const generateLastCheckIn = (daysAgo: number): string => {
   return date.toISOString().split('T')[0];
 };
 
+const generateDoseHistory = (
+  medication: 'Ozempic' | 'Wegovy' | 'Mounjaro' | 'Zepbound',
+  currentDose: string,
+  weeksOnTreatment: number
+): DoseChange[] => {
+  const doseTitration: Record<string, string[]> = {
+    'Ozempic': ['0.25 mg', '0.5 mg', '1.0 mg', '1.7 mg', '2.4 mg'],
+    'Wegovy': ['0.25 mg', '0.5 mg', '1.0 mg', '1.7 mg', '2.4 mg'],
+    'Mounjaro': ['2.5 mg', '5 mg', '7.5 mg', '10 mg', '12.5 mg', '15 mg'],
+    'Zepbound': ['2.5 mg', '5 mg', '7.5 mg', '10 mg', '12.5 mg', '15 mg'],
+  };
+
+  const doses = doseTitration[medication];
+  const currentIndex = doses.indexOf(currentDose);
+  const effectiveIndex = currentIndex >= 0 ? currentIndex : 1;
+  
+  const history: DoseChange[] = [];
+  const weeksPerDose = 4;
+  
+  for (let i = 0; i <= Math.min(effectiveIndex + 1, doses.length - 1); i++) {
+    const date = new Date();
+    date.setDate(date.getDate() - (weeksOnTreatment - i * weeksPerDose) * 7);
+    
+    let status: 'completed' | 'current' | 'planned' = 'completed';
+    if (i === effectiveIndex) status = 'current';
+    else if (i > effectiveIndex) status = 'planned';
+    
+    // Future doses
+    if (date > new Date()) {
+      status = 'planned';
+    }
+    
+    history.push({
+      id: `dose-${i}`,
+      dose: doses[i],
+      date: date.toISOString().split('T')[0],
+      status,
+    });
+  }
+  
+  // Add a planned future dose
+  if (effectiveIndex < doses.length - 1) {
+    const futureDate = new Date();
+    futureDate.setDate(futureDate.getDate() + weeksPerDose * 7);
+    history.push({
+      id: `dose-${effectiveIndex + 1}`,
+      dose: doses[effectiveIndex + 1],
+      date: futureDate.toISOString().split('T')[0],
+      status: 'planned',
+    });
+  }
+  
+  return history;
+};
+
 export const mockPatients: Patient[] = [
   {
     id: '1',
@@ -48,6 +103,7 @@ export const mockPatients: Patient[] = [
     sex: 'Female',
     medication: 'Ozempic',
     dose: '1.0 mg',
+    doseHistory: generateDoseHistory('Ozempic', '1.0 mg', 12),
     startDate: generateStartDate(12),
     initialWeight: 98.5,
     currentWeight: 91.2,
@@ -67,6 +123,7 @@ export const mockPatients: Patient[] = [
     sex: 'Male',
     medication: 'Mounjaro',
     dose: '7.5 mg',
+    doseHistory: generateDoseHistory('Mounjaro', '7.5 mg', 8),
     startDate: generateStartDate(8),
     initialWeight: 112.3,
     currentWeight: 105.8,
@@ -75,6 +132,7 @@ export const mockPatients: Patient[] = [
     sideEffects: [
       { id: 'se3', type: 'nausea', severity: 8, date: generateLastCheckIn(3), notes: 'Severe nausea' },
       { id: 'se4', type: 'nausea', severity: 7, date: generateLastCheckIn(10), notes: 'Ongoing nausea issues' },
+      { id: 'se3b', type: 'nausea', severity: 7, date: generateLastCheckIn(17), notes: 'Persistent nausea' },
     ],
     adherenceRate: 88,
     lastCheckIn: generateLastCheckIn(1),
@@ -86,6 +144,7 @@ export const mockPatients: Patient[] = [
     sex: 'Female',
     medication: 'Wegovy',
     dose: '2.4 mg',
+    doseHistory: generateDoseHistory('Wegovy', '2.4 mg', 16),
     startDate: generateStartDate(16),
     initialWeight: 89.2,
     currentWeight: 78.5,
@@ -104,6 +163,7 @@ export const mockPatients: Patient[] = [
     sex: 'Male',
     medication: 'Zepbound',
     dose: '10 mg',
+    doseHistory: generateDoseHistory('Zepbound', '10 mg', 6),
     startDate: generateStartDate(6),
     initialWeight: 125.0,
     currentWeight: 120.1,
@@ -123,6 +183,7 @@ export const mockPatients: Patient[] = [
     sex: 'Female',
     medication: 'Ozempic',
     dose: '0.5 mg',
+    doseHistory: generateDoseHistory('Ozempic', '0.5 mg', 4),
     startDate: generateStartDate(4),
     initialWeight: 82.3,
     currentWeight: 80.1,
@@ -139,6 +200,7 @@ export const mockPatients: Patient[] = [
     sex: 'Male',
     medication: 'Mounjaro',
     dose: '5 mg',
+    doseHistory: generateDoseHistory('Mounjaro', '5 mg', 10),
     startDate: generateStartDate(10),
     initialWeight: 108.7,
     currentWeight: 108.0,
@@ -157,6 +219,7 @@ export const mockPatients: Patient[] = [
     sex: 'Female',
     medication: 'Wegovy',
     dose: '1.7 mg',
+    doseHistory: generateDoseHistory('Wegovy', '1.7 mg', 7),
     startDate: generateStartDate(7),
     initialWeight: 95.0,
     currentWeight: 89.3,
@@ -176,6 +239,7 @@ export const mockPatients: Patient[] = [
     sex: 'Male',
     medication: 'Zepbound',
     dose: '5 mg',
+    doseHistory: generateDoseHistory('Zepbound', '5 mg', 3),
     startDate: generateStartDate(3),
     initialWeight: 102.5,
     currentWeight: 100.8,
@@ -192,6 +256,7 @@ export const mockPatients: Patient[] = [
     sex: 'Female',
     medication: 'Ozempic',
     dose: '1.0 mg',
+    doseHistory: generateDoseHistory('Ozempic', '1.0 mg', 14),
     startDate: generateStartDate(14),
     initialWeight: 91.8,
     currentWeight: 82.4,
@@ -211,6 +276,7 @@ export const mockPatients: Patient[] = [
     sex: 'Male',
     medication: 'Mounjaro',
     dose: '10 mg',
+    doseHistory: generateDoseHistory('Mounjaro', '10 mg', 11),
     startDate: generateStartDate(11),
     initialWeight: 118.2,
     currentWeight: 106.5,
@@ -231,6 +297,7 @@ export const mockPatients: Patient[] = [
     sex: 'Female',
     medication: 'Wegovy',
     dose: '2.4 mg',
+    doseHistory: generateDoseHistory('Wegovy', '2.4 mg', 9),
     startDate: generateStartDate(9),
     initialWeight: 87.5,
     currentWeight: 79.8,
@@ -249,6 +316,7 @@ export const mockPatients: Patient[] = [
     sex: 'Male',
     medication: 'Zepbound',
     dose: '7.5 mg',
+    doseHistory: generateDoseHistory('Zepbound', '7.5 mg', 5),
     startDate: generateStartDate(5),
     initialWeight: 115.8,
     currentWeight: 111.2,

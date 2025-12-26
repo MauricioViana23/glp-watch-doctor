@@ -1,5 +1,7 @@
 export type AlertStatus = 'critical' | 'warning' | 'ok';
 
+export type AlertCategory = 'critical' | 'attention' | 'informational';
+
 export type Medication = 'Ozempic' | 'Wegovy' | 'Mounjaro' | 'Zepbound';
 
 export type SideEffectType = 
@@ -25,6 +27,20 @@ export interface SideEffect {
   notes?: string;
 }
 
+export interface DoseChange {
+  id: string;
+  dose: string;
+  date: string;
+  status: 'completed' | 'current' | 'planned';
+}
+
+export interface EnhancedAlert {
+  id: string;
+  category: AlertCategory;
+  reason: string;
+  isReviewed: boolean;
+}
+
 export interface ActivityItem {
   id: string;
   type: 'weight_logged' | 'side_effect_reported' | 'check_in' | 'missed_dose' | 'dose_taken';
@@ -41,6 +57,7 @@ export interface Patient {
   sex: 'Male' | 'Female';
   medication: Medication;
   dose: string;
+  doseHistory: DoseChange[];
   startDate: string;
   initialWeight: number;
   currentWeight: number;
@@ -54,6 +71,7 @@ export interface Patient {
 export interface PatientWithAlert extends Patient {
   status: AlertStatus;
   alertReasons: string[];
+  enhancedAlerts: EnhancedAlert[];
 }
 
 export interface AddPatientFormData {
