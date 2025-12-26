@@ -195,7 +195,7 @@ export default function PatientProfile() {
       <div className="mb-6 space-y-4">
         <h2 className="text-lg font-semibold text-foreground">Treatment Journey</h2>
         <div className="grid gap-4 lg:grid-cols-2">
-          <DoseTimeline doseHistory={patient.doseHistory} currentDose={patient.dose} />
+          <DoseTimeline doseHistory={patient.doseHistory || []} currentDose={patient.dose} />
           <SideEffectFrequency patient={patient} />
         </div>
       </div>
