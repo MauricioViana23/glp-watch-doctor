@@ -8,9 +8,26 @@ interface DoseTimelineProps {
 }
 
 export function DoseTimeline({ doseHistory, currentDose }: DoseTimelineProps) {
-  const sortedDoses = [...doseHistory].sort(
+  const doses = doseHistory || [];
+  const sortedDoses = [...doses].sort(
     (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
   );
+  
+  if (sortedDoses.length === 0) {
+    return (
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base font-medium flex items-center gap-2">
+            <Pill className="h-4 w-4 text-primary" />
+            Dose Timeline
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm text-muted-foreground">No dose history available.</p>
+        </CardContent>
+      </Card>
+    );
+  }
   
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);

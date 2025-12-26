@@ -14,7 +14,15 @@ export function usePatients() {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) {
       try {
-        setPatients(JSON.parse(stored));
+        const parsed = JSON.parse(stored);
+        // Ensure all patients have required fields (for backwards compatibility)
+        const normalized = parsed.map((p: Patient) => ({
+          ...p,
+          doseHistory: p.doseHistory || [],
+          sideEffects: p.sideEffects || [],
+          weightHistory: p.weightHistory || [],
+        }));
+        setPatients(normalized);
       } catch {
         setPatients(mockPatients);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(mockPatients));
