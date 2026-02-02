@@ -19,11 +19,11 @@ export function DoseTimeline({ doseHistory, currentDose }: DoseTimelineProps) {
         <CardHeader className="pb-3">
           <CardTitle className="text-base font-medium flex items-center gap-2">
             <Pill className="h-4 w-4 text-primary" />
-            Dose Timeline
+            Linha do Tempo de Doses
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-muted-foreground">No dose history available.</p>
+          <p className="text-sm text-muted-foreground">Sem histórico de doses disponível.</p>
         </CardContent>
       </Card>
     );
@@ -31,7 +31,7 @@ export function DoseTimeline({ doseHistory, currentDose }: DoseTimelineProps) {
   
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    return date.toLocaleDateString('pt-BR', { month: 'short', day: 'numeric' });
   };
   
   return (
@@ -39,7 +39,7 @@ export function DoseTimeline({ doseHistory, currentDose }: DoseTimelineProps) {
       <CardHeader className="pb-3">
         <CardTitle className="text-base font-medium flex items-center gap-2">
           <Pill className="h-4 w-4 text-primary" />
-          Dose Timeline
+          Linha do Tempo de Doses
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -86,10 +86,10 @@ export function DoseTimeline({ doseHistory, currentDose }: DoseTimelineProps) {
                       {formatDate(dose.date)}
                     </p>
                     {isCurrent && (
-                      <span className="text-xs text-primary font-medium">Current</span>
+                      <span className="text-xs text-primary font-medium">Atual</span>
                     )}
                     {isPlanned && (
-                      <span className="text-xs text-muted-foreground italic">Planned</span>
+                      <span className="text-xs text-muted-foreground italic">Planejado</span>
                     )}
                   </div>
                 </div>

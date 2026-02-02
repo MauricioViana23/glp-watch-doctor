@@ -9,6 +9,7 @@ import { getWeekNumber } from '@/lib/alertLogic';
 import { AlertStatus } from '@/types/patient';
 import { Search, ChevronRight, ArrowUpDown } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 
 type SortOrder = 'newest' | 'oldest';
 type FilterStatus = 'all' | AlertStatus;
@@ -47,30 +48,30 @@ export default function Patients() {
   }, [patients, search, filterStatus, sortOrder]);
 
   const filterButtons: { value: FilterStatus; label: string }[] = [
-    { value: 'all', label: 'All' },
-    { value: 'critical', label: 'Critical' },
-    { value: 'warning', label: 'Warning' },
+    { value: 'all', label: 'Todos' },
+    { value: 'critical', label: 'Crítico' },
+    { value: 'warning', label: 'Atenção' },
     { value: 'ok', label: 'OK' },
   ];
 
   if (isLoading) {
     return (
-      <AppLayout title="Patients">
+      <AppLayout title="Pacientes">
         <div className="flex items-center justify-center h-64">
-          <p className="text-muted-foreground">Loading patients...</p>
+          <p className="text-muted-foreground">Carregando pacientes...</p>
         </div>
       </AppLayout>
     );
   }
 
   return (
-    <AppLayout title="Patients">
+    <AppLayout title="Pacientes">
       {/* Search and Filters */}
       <div className="flex flex-col gap-4 mb-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search by name..."
+            placeholder="Buscar por nome..."
             value={search}
             onChange={e => setSearch(e.target.value)}
             className="pl-9"
@@ -99,7 +100,7 @@ export default function Patients() {
             className="gap-1"
           >
             <ArrowUpDown className="h-3 w-3" />
-            {sortOrder === 'newest' ? 'Newest' : 'Oldest'}
+            {sortOrder === 'newest' ? 'Mais Recentes' : 'Mais Antigos'}
           </Button>
         </div>
       </div>
@@ -108,23 +109,24 @@ export default function Patients() {
       <div className="rounded-lg border border-border bg-card overflow-hidden">
         {/* Header */}
         <div className="grid grid-cols-12 gap-4 px-4 py-3 border-b border-border bg-muted/50 text-sm font-medium text-muted-foreground">
-          <div className="col-span-3">Patient</div>
+          <div className="col-span-3">Paciente</div>
           <div className="col-span-2">Status</div>
-          <div className="col-span-2">Medication</div>
-          <div className="col-span-2">Weight</div>
-          <div className="col-span-2">Last Update</div>
+          <div className="col-span-2">Medicamento</div>
+          <div className="col-span-2">Peso</div>
+          <div className="col-span-2">Última Atualização</div>
           <div className="col-span-1"></div>
         </div>
 
         {/* Rows */}
         {filteredPatients.length === 0 ? (
           <div className="px-4 py-8 text-center text-muted-foreground">
-            No patients found
+            Nenhum paciente encontrado
           </div>
         ) : (
           filteredPatients.map(patient => {
             const weightChange = patient.initialWeight - patient.currentWeight;
             const weekNum = getWeekNumber(patient);
+            const sexLabel = patient.sex === 'Male' ? 'M' : 'F';
             
             return (
               <div
@@ -135,7 +137,7 @@ export default function Patients() {
                 <div className="col-span-3">
                   <p className="font-medium text-foreground">{patient.name}</p>
                   <p className="text-xs text-muted-foreground">
-                    {patient.age}y, {patient.sex} • Week {weekNum}
+                    {patient.age}a, {sexLabel} • Semana {weekNum}
                   </p>
                 </div>
                 <div className="col-span-2 flex items-center">
@@ -153,7 +155,7 @@ export default function Patients() {
                   </div>
                 </div>
                 <div className="col-span-2 flex items-center text-sm text-muted-foreground">
-                  {formatDistanceToNow(new Date(patient.lastCheckIn), { addSuffix: true })}
+                  {formatDistanceToNow(new Date(patient.lastCheckIn), { addSuffix: true, locale: ptBR })}
                 </div>
                 <div className="col-span-1 flex items-center justify-end">
                   <ChevronRight className="h-4 w-4 text-muted-foreground" />
@@ -165,7 +167,7 @@ export default function Patients() {
       </div>
       
       <p className="mt-4 text-sm text-muted-foreground">
-        Showing {filteredPatients.length} of {patients.length} patients
+        Mostrando {filteredPatients.length} de {patients.length} pacientes
       </p>
     </AppLayout>
   );

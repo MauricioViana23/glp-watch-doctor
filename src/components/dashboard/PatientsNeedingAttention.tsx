@@ -27,11 +27,11 @@ export function PatientsNeedingAttention({ patients }: PatientsNeedingAttentionP
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <AlertTriangle className="h-4 w-4" />
-            Patients Needing Attention
+            Pacientes que Precisam de Atenção
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-muted-foreground">All patients are doing well!</p>
+          <p className="text-sm text-muted-foreground">Todos os pacientes estão bem!</p>
         </CardContent>
       </Card>
     );
@@ -42,7 +42,7 @@ export function PatientsNeedingAttention({ patients }: PatientsNeedingAttentionP
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <AlertTriangle className="h-4 w-4 text-status-warning" />
-          Patients Needing Attention
+          Pacientes que Precisam de Atenção
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">

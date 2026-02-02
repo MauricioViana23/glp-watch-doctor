@@ -23,7 +23,7 @@ export function ClinicalInsightCard({ patient }: ClinicalInsightCardProps) {
         <CardHeader className="pb-3">
           <CardTitle className="text-lg font-semibold text-[hsl(var(--clinical-insight-foreground))] flex items-center gap-2">
             <Info className="h-5 w-5 text-[hsl(var(--clinical-insight))]" />
-            Clinical Insight
+            Observação Clínica
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -46,7 +46,7 @@ export function ClinicalInsightCard({ patient }: ClinicalInsightCardProps) {
               className="border-[hsl(var(--clinical-insight))] text-[hsl(var(--clinical-insight))] hover:bg-[hsl(var(--clinical-insight))]/10"
             >
               <FileText className="h-4 w-4 mr-1" />
-              Review Case
+              Revisar Caso
             </Button>
             <Button 
               variant="outline" 
@@ -55,7 +55,7 @@ export function ClinicalInsightCard({ patient }: ClinicalInsightCardProps) {
               className="border-[hsl(var(--clinical-insight))] text-[hsl(var(--clinical-insight))] hover:bg-[hsl(var(--clinical-insight))]/10"
             >
               <Eye className="h-4 w-4 mr-1" />
-              Maintain Monitoring
+              Manter Monitoramento
             </Button>
             <Button 
               variant="outline" 
@@ -64,13 +64,13 @@ export function ClinicalInsightCard({ patient }: ClinicalInsightCardProps) {
               className="border-[hsl(var(--clinical-insight))] text-[hsl(var(--clinical-insight))] hover:bg-[hsl(var(--clinical-insight))]/10"
             >
               <CalendarCheck className="h-4 w-4 mr-1" />
-              Schedule Follow-up
+              Agendar Retorno
             </Button>
           </div>
           
           {/* Disclaimer */}
           <p className="text-xs text-muted-foreground pt-2 border-t border-[hsl(var(--clinical-insight))]/20">
-            This insight provides contextual information only. Clinical decisions remain the responsibility of the physician.
+            Esta observação fornece apenas informações contextuais. As decisões clínicas permanecem sob responsabilidade do médico.
           </p>
         </CardContent>
       </Card>
@@ -79,19 +79,19 @@ export function ClinicalInsightCard({ patient }: ClinicalInsightCardProps) {
       <Dialog open={reviewDialogOpen} onOpenChange={setReviewDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Review Case: {patient.name}</DialogTitle>
+            <DialogTitle>Revisar Caso: {patient.name}</DialogTitle>
             <DialogDescription>
-              Case marked for detailed review. No automated action has been taken.
+              Caso marcado para revisão detalhada. Nenhuma ação automatizada foi realizada.
             </DialogDescription>
           </DialogHeader>
           <div className="py-4 space-y-2 text-sm">
-            <p><strong>Patient:</strong> {patient.name}, {patient.age} years old</p>
-            <p><strong>Medication:</strong> {patient.medication} {patient.dose}</p>
-            <p><strong>Current Weight:</strong> {patient.currentWeight} kg</p>
-            <p><strong>Adherence:</strong> {patient.adherenceRate}%</p>
+            <p><strong>Paciente:</strong> {patient.name}, {patient.age} anos</p>
+            <p><strong>Medicamento:</strong> {patient.medication} {patient.dose}</p>
+            <p><strong>Peso Atual:</strong> {patient.currentWeight} kg</p>
+            <p><strong>Adesão:</strong> {patient.adherenceRate}%</p>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setReviewDialogOpen(false)}>Close</Button>
+            <Button variant="outline" onClick={() => setReviewDialogOpen(false)}>Fechar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -100,16 +100,16 @@ export function ClinicalInsightCard({ patient }: ClinicalInsightCardProps) {
       <Dialog open={monitoringDialogOpen} onOpenChange={setMonitoringDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Continue Monitoring</DialogTitle>
+            <DialogTitle>Continuar Monitoramento</DialogTitle>
             <DialogDescription>
-              Patient will remain in standard monitoring protocol. No changes applied.
+              O paciente permanecerá no protocolo de monitoramento padrão. Nenhuma alteração aplicada.
             </DialogDescription>
           </DialogHeader>
           <div className="py-4 text-sm text-muted-foreground">
-            <p>Current monitoring status maintained for {patient.name}. The physician may adjust monitoring frequency as clinically appropriate.</p>
+            <p>Status de monitoramento atual mantido para {patient.name}. O médico pode ajustar a frequência de monitoramento conforme clinicamente apropriado.</p>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setMonitoringDialogOpen(false)}>Close</Button>
+            <Button variant="outline" onClick={() => setMonitoringDialogOpen(false)}>Fechar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -118,17 +118,17 @@ export function ClinicalInsightCard({ patient }: ClinicalInsightCardProps) {
       <Dialog open={followUpDialogOpen} onOpenChange={setFollowUpDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Schedule Follow-up</DialogTitle>
+            <DialogTitle>Agendar Retorno</DialogTitle>
             <DialogDescription>
-              This is a reminder to schedule a follow-up for this patient.
+              Este é um lembrete para agendar um retorno para este paciente.
             </DialogDescription>
           </DialogHeader>
           <div className="py-4 text-sm text-muted-foreground">
-            <p>Consider scheduling a follow-up appointment with {patient.name} to discuss treatment progress and address any concerns.</p>
-            <p className="mt-2 text-xs italic">Note: No automated scheduling has been performed. Please use your clinic's scheduling system.</p>
+            <p>Considere agendar uma consulta de retorno com {patient.name} para discutir o progresso do tratamento e abordar quaisquer preocupações.</p>
+            <p className="mt-2 text-xs italic">Nota: Nenhum agendamento automatizado foi realizado. Por favor, utilize o sistema de agendamento da sua clínica.</p>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setFollowUpDialogOpen(false)}>Close</Button>
+            <Button variant="outline" onClick={() => setFollowUpDialogOpen(false)}>Fechar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

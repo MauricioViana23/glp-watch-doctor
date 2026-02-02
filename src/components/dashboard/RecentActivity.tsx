@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ActivityItem } from '@/types/patient';
 import { Activity, Scale, AlertCircle, CheckCircle, XCircle, Pill } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 
 interface RecentActivityProps {
   activities: ActivityItem[];
@@ -33,7 +34,7 @@ export function RecentActivity({ activities }: RecentActivityProps) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
           <Activity className="h-4 w-4" />
-          Recent Activity
+          Atividade Recente
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -58,7 +59,7 @@ export function RecentActivity({ activities }: RecentActivityProps) {
                     <span className="text-muted-foreground">{activity.description}</span>
                   </p>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    {formatDistanceToNow(new Date(activity.date), { addSuffix: true })}
+                    {formatDistanceToNow(new Date(activity.date), { addSuffix: true, locale: ptBR })}
                   </p>
                 </div>
               </div>

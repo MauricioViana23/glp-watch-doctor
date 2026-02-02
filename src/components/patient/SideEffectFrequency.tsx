@@ -17,11 +17,11 @@ export function SideEffectFrequency({ patient }: SideEffectFrequencyProps) {
         <CardHeader className="pb-3">
           <CardTitle className="text-base font-medium flex items-center gap-2">
             <BarChart3 className="h-4 w-4 text-primary" />
-            Side Effect Frequency
+            Frequência de Efeitos Colaterais
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-muted-foreground">No side effects reported over {weekNumber} weeks.</p>
+          <p className="text-sm text-muted-foreground">Nenhum efeito colateral relatado em {weekNumber} semanas.</p>
         </CardContent>
       </Card>
     );
@@ -32,10 +32,10 @@ export function SideEffectFrequency({ patient }: SideEffectFrequencyProps) {
       <CardHeader className="pb-3">
         <CardTitle className="text-base font-medium flex items-center gap-2">
           <BarChart3 className="h-4 w-4 text-primary" />
-          Side Effect Frequency
+          Frequência de Efeitos Colaterais
         </CardTitle>
         <p className="text-xs text-muted-foreground mt-1">
-          Weeks with reported side effects over {weekNumber} total weeks
+          Semanas com efeitos colaterais relatados em {weekNumber} semanas totais
         </p>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -44,7 +44,7 @@ export function SideEffectFrequency({ patient }: SideEffectFrequencyProps) {
             <div className="flex justify-between text-sm">
               <span className="font-medium">{item.label}</span>
               <span className="text-muted-foreground">
-                {item.weeksWithEffect}/{item.totalWeeks} weeks ({item.percentage}%)
+                {item.weeksWithEffect}/{item.totalWeeks} semanas ({item.percentage}%)
               </span>
             </div>
             <div className="h-2 bg-muted rounded-full overflow-hidden">

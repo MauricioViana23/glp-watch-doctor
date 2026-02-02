@@ -33,12 +33,12 @@ const categoryStyles: Record<AlertCategory, { bg: string; text: string; badge: s
 };
 
 const categoryLabels: Record<AlertCategory, string> = {
-  critical: 'Critical',
-  attention: 'Attention',
-  informational: 'Informational',
+  critical: 'Crítico',
+  attention: 'Atenção',
+  informational: 'Informativo',
 };
 
-const SUGGESTED_MESSAGE = "Hi, just checking in to see how you've been feeling and if you need any support.";
+const SUGGESTED_MESSAGE = "Olá, estou entrando em contato para saber como você está se sentindo e se precisa de algum suporte.";
 
 export function ActionableAlertCard({ 
   alert, 
@@ -56,8 +56,8 @@ export function ActionableAlertCard({
     setIsReviewed(true);
     onMarkReviewed?.(alert.id);
     toast({
-      title: 'Alert marked as reviewed',
-      description: `Alert for ${patientName} has been marked as reviewed.`,
+      title: 'Alerta marcado como revisado',
+      description: `O alerta de ${patientName} foi marcado como revisado.`,
     });
   };
   
@@ -69,8 +69,8 @@ export function ActionableAlertCard({
     await navigator.clipboard.writeText(SUGGESTED_MESSAGE);
     setCopied(true);
     toast({
-      title: 'Message copied',
-      description: 'Suggested check-in message copied to clipboard.',
+      title: 'Mensagem copiada',
+      description: 'Mensagem de check-in sugerida copiada para a área de transferência.',
     });
     setTimeout(() => setCopied(false), 2000);
   };
@@ -81,7 +81,7 @@ export function ActionableAlertCard({
         <CardContent className="py-3 px-4">
           <div className="flex items-center gap-2 text-muted-foreground">
             <CheckCircle className="h-4 w-4" />
-            <span className="text-sm">Reviewed: {alert.reason}</span>
+            <span className="text-sm">Revisado: {alert.reason}</span>
           </div>
         </CardContent>
       </Card>
@@ -112,7 +112,7 @@ export function ActionableAlertCard({
               className="text-xs"
             >
               <Check className="h-3 w-3 mr-1" />
-              Mark Reviewed
+              Marcar Revisado
             </Button>
             <Button
               variant="outline"
@@ -121,7 +121,7 @@ export function ActionableAlertCard({
               className="text-xs"
             >
               <ExternalLink className="h-3 w-3 mr-1" />
-              Open Profile
+              Abrir Perfil
             </Button>
             {alert.category !== 'informational' && (
               <Button
@@ -135,7 +135,7 @@ export function ActionableAlertCard({
                 ) : (
                   <Copy className="h-3 w-3 mr-1" />
                 )}
-                {copied ? 'Copied!' : 'Copy Message'}
+                {copied ? 'Copiado!' : 'Copiar Mensagem'}
               </Button>
             )}
           </div>
