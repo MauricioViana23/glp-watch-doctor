@@ -58,11 +58,11 @@ export function calculatePatientAlert(patient: Patient): PatientWithAlert {
   // Critical: Vomiting recorded
   if (hasVomiting(patient)) {
     status = 'critical';
-    alertReasons.push('Vomiting reported');
+    alertReasons.push('Vômito relatado');
     enhancedAlerts.push({
       id: `alert-vomiting-${patient.id}`,
       category: 'critical',
-      reason: 'Vomiting reported - may indicate medication intolerance',
+      reason: 'Vômito relatado - pode indicar intolerância ao medicamento',
       isReviewed: false,
     });
   }
@@ -71,11 +71,11 @@ export function calculatePatientAlert(patient: Patient): PatientWithAlert {
   const highNauseaCount = hasHighNauseaCount(patient);
   if (highNauseaCount >= NAUSEA_COUNT_THRESHOLD) {
     status = 'critical';
-    alertReasons.push(`Severe nausea (≥7) reported ${highNauseaCount} times`);
+    alertReasons.push(`Náusea intensa (≥7) relatada ${highNauseaCount} vezes`);
     enhancedAlerts.push({
       id: `alert-nausea-${patient.id}`,
       category: 'critical',
-      reason: `Severe nausea (severity ≥7) reported ${highNauseaCount} times`,
+      reason: `Náusea intensa (severidade ≥7) relatada ${highNauseaCount} vezes`,
       isReviewed: false,
     });
   }
@@ -86,11 +86,11 @@ export function calculatePatientAlert(patient: Patient): PatientWithAlert {
     const daysSince = daysSinceDate(lastWeightDate);
     if (daysSince >= DAYS_WITHOUT_WEIGHT_WARNING) {
       if (status !== 'critical') status = 'warning';
-      alertReasons.push(`No weight recorded for ${daysSince} days`);
+      alertReasons.push(`Peso não registrado há ${daysSince} dias`);
       enhancedAlerts.push({
         id: `alert-weight-${patient.id}`,
         category: 'attention',
-        reason: `No weight recorded for ${daysSince} days`,
+        reason: `Peso não registrado há ${daysSince} dias`,
         isReviewed: false,
       });
     }
@@ -99,11 +99,11 @@ export function calculatePatientAlert(patient: Patient): PatientWithAlert {
   // Attention: Adherence <80%
   if (patient.adherenceRate < ADHERENCE_WARNING_THRESHOLD) {
     if (status !== 'critical') status = 'warning';
-    alertReasons.push(`Low adherence: ${patient.adherenceRate}%`);
+    alertReasons.push(`Baixa adesão: ${patient.adherenceRate}%`);
     enhancedAlerts.push({
       id: `alert-adherence-${patient.id}`,
       category: 'attention',
-      reason: `Low medication adherence: ${patient.adherenceRate}%`,
+      reason: `Baixa adesão ao medicamento: ${patient.adherenceRate}%`,
       isReviewed: false,
     });
   }
@@ -112,11 +112,11 @@ export function calculatePatientAlert(patient: Patient): PatientWithAlert {
   const weeklyLoss = getWeeklyWeightLoss(patient);
   if (weeklyLoss !== null && weeklyLoss < WEIGHT_LOSS_THRESHOLD_KG_PER_WEEK) {
     if (status !== 'critical') status = 'warning';
-    alertReasons.push(`Weight loss stalled (${weeklyLoss.toFixed(2)} kg/week)`);
+    alertReasons.push(`Perda de peso estagnada (${weeklyLoss.toFixed(2)} kg/semana)`);
     enhancedAlerts.push({
       id: `alert-stall-${patient.id}`,
       category: 'attention',
-      reason: `Weight loss stalled at ${weeklyLoss.toFixed(2)} kg/week over past ${STALL_WEEKS_THRESHOLD} weeks`,
+      reason: `Perda de peso estagnada em ${weeklyLoss.toFixed(2)} kg/semana nas últimas ${STALL_WEEKS_THRESHOLD} semanas`,
       isReviewed: false,
     });
   }
@@ -129,7 +129,7 @@ export function calculatePatientAlert(patient: Patient): PatientWithAlert {
       enhancedAlerts.push({
         id: `alert-progress-${patient.id}`,
         category: 'informational',
-        reason: `On track: ${totalLoss.toFixed(1)} kg lost over ${weekNumber} weeks`,
+        reason: `No caminho certo: ${totalLoss.toFixed(1)} kg perdidos em ${weekNumber} semanas`,
         isReviewed: false,
       });
     }
@@ -177,49 +177,60 @@ export function generateClinicalInsight(patient: PatientWithAlert): {
   // Build insight based on patient state
   if (hasVomitingEvents) {
     return {
-      summary: `Vomiting episode reported. Current weight loss trajectory observed at ${totalLoss.toFixed(1)} kg over ${weekNumber} weeks.`,
-      evidenceContext: 'Clinical studies indicate that gastrointestinal events may occur during dose titration and typically diminish over time at a stable dose.',
+      summary: `Episódio de vômito relatado. Trajetória de perda de peso observada em ${totalLoss.toFixed(1)} kg ao longo de ${weekNumber} semanas.`,
+      evidenceContext: 'Estudos clínicos indicam que eventos gastrointestinais podem ocorrer durante a titulação de dose e tipicamente diminuem ao longo do tempo em dose estável.',
     };
   }
   
   if (hasConsecutiveNausea && highSeverityNausea.length >= 2) {
     const isProgressing = weeklyLossRate >= 0.3;
     return {
-      summary: `Persistent nausea reported over ${nauseaEvents.length} check-ins, with ${isProgressing ? 'adequate' : 'limited'} weight loss progression.`,
-      evidenceContext: 'Clinical studies such as STEP-1 describe gradual improvement in gastrointestinal tolerability after 4–8 weeks at a stable dose.',
+      summary: `Náusea persistente relatada em ${nauseaEvents.length} check-ins, com progressão de perda de peso ${isProgressing ? 'adequada' : 'limitada'}.`,
+      evidenceContext: 'Estudos clínicos como o STEP-1 descrevem melhora gradual na tolerabilidade gastrointestinal após 4-8 semanas em dose estável.',
     };
   }
   
   if (isWeightStalled) {
     return {
-      summary: `Weight loss rate observed at ${weeklyLossRate.toFixed(2)} kg/week over the past ${weekNumber} weeks. Current dose: ${patient.dose}.`,
-      evidenceContext: 'Literature indicates that weight loss response varies by individual, and dose optimization may be associated with improved outcomes.',
+      summary: `Taxa de perda de peso observada em ${weeklyLossRate.toFixed(2)} kg/semana nas últimas ${weekNumber} semanas. Dose atual: ${patient.dose}.`,
+      evidenceContext: 'A literatura indica que a resposta de perda de peso varia por indivíduo, e a otimização da dose pode estar associada a melhores resultados.',
     };
   }
   
   if (patient.adherenceRate < 80) {
     return {
-      summary: `Medication adherence observed at ${patient.adherenceRate}%. Weight change of ${totalLoss.toFixed(1)} kg recorded since treatment start.`,
-      evidenceContext: 'Studies show that consistent medication adherence is associated with improved treatment outcomes in GLP-1 receptor agonist therapy.',
+      summary: `Adesão ao medicamento observada em ${patient.adherenceRate}%. Mudança de peso de ${totalLoss.toFixed(1)} kg registrada desde o início do tratamento.`,
+      evidenceContext: 'Estudos mostram que adesão consistente ao medicamento está associada a melhores resultados no tratamento com agonistas do receptor GLP-1.',
     };
   }
   
   // Good progress
   if (weeklyLossRate >= 0.5 && patient.adherenceRate >= 90) {
     return {
-      summary: `Weight loss trajectory observed at ${weeklyLossRate.toFixed(2)} kg/week over ${weekNumber} weeks, with ${patient.adherenceRate}% adherence.`,
-      evidenceContext: 'This rate is within the expected range reported in phase 3 clinical trials for the current medication class.',
+      summary: `Trajetória de perda de peso observada em ${weeklyLossRate.toFixed(2)} kg/semana ao longo de ${weekNumber} semanas, com ${patient.adherenceRate}% de adesão.`,
+      evidenceContext: 'Esta taxa está dentro da faixa esperada relatada em ensaios clínicos de fase 3 para a classe atual de medicamentos.',
     };
   }
   
   // Default neutral insight
   return {
-    summary: `Patient is in week ${weekNumber} of treatment with ${patient.medication} ${patient.dose}. Total weight change: ${totalLoss.toFixed(1)} kg.`,
-    evidenceContext: 'Continued monitoring allows for observation of treatment response patterns over time.',
+    summary: `Paciente está na semana ${weekNumber} de tratamento com ${patient.medication} ${patient.dose}. Mudança total de peso: ${totalLoss.toFixed(1)} kg.`,
+    evidenceContext: 'O monitoramento contínuo permite a observação de padrões de resposta ao tratamento ao longo do tempo.',
   };
 }
 
 // Side effect frequency calculation
+const sideEffectLabels: Record<SideEffectType, string> = {
+  nausea: 'Náusea',
+  vomiting: 'Vômito',
+  diarrhea: 'Diarreia',
+  constipation: 'Constipação',
+  headache: 'Dor de cabeça',
+  fatigue: 'Fadiga',
+  dizziness: 'Tontura',
+  abdominal_pain: 'Dor abdominal',
+};
+
 export function calculateSideEffectFrequency(patient: Patient): {
   type: SideEffectType;
   label: string;
@@ -240,11 +251,9 @@ export function calculateSideEffectFrequency(patient: Patient): {
       return weekNum;
     }));
     
-    const label = type.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
-    
     return {
       type,
-      label,
+      label: sideEffectLabels[type],
       weeksWithEffect: uniqueWeeks.size,
       totalWeeks: weekNumber,
       percentage: Math.round((uniqueWeeks.size / weekNumber) * 100),

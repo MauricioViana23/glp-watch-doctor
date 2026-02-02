@@ -30,18 +30,19 @@ import {
   ReferenceLine
 } from 'recharts';
 import { format, formatDistanceToNow } from 'date-fns';
+import { ptBR } from 'date-fns/locale';
 import { generateActivityFeed } from '@/data/mockPatients';
 import { useMemo } from 'react';
 
 const sideEffectLabels: Record<string, string> = {
-  nausea: 'Nausea',
-  vomiting: 'Vomiting',
-  diarrhea: 'Diarrhea',
-  constipation: 'Constipation',
-  headache: 'Headache',
-  fatigue: 'Fatigue',
-  dizziness: 'Dizziness',
-  abdominal_pain: 'Abdominal Pain',
+  nausea: 'Náusea',
+  vomiting: 'Vômito',
+  diarrhea: 'Diarreia',
+  constipation: 'Constipação',
+  headache: 'Dor de cabeça',
+  fatigue: 'Fadiga',
+  dizziness: 'Tontura',
+  abdominal_pain: 'Dor abdominal',
 };
 
 export default function PatientProfile() {
@@ -59,12 +60,12 @@ export default function PatientProfile() {
 
   if (!patient) {
     return (
-      <AppLayout title="Patient Not Found">
+      <AppLayout title="Paciente Não Encontrado">
         <div className="flex flex-col items-center justify-center h-64 gap-4">
-          <p className="text-muted-foreground">Patient not found</p>
+          <p className="text-muted-foreground">Paciente não encontrado</p>
           <Button onClick={() => navigate('/patients')}>
             <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to Patients
+            Voltar para Pacientes
           </Button>
         </div>
       </AppLayout>
@@ -75,9 +76,10 @@ export default function PatientProfile() {
   const weightLoss = patient.initialWeight - patient.currentWeight;
   const weightLossPercent = ((weightLoss / patient.initialWeight) * 100).toFixed(1);
   const progressToGoal = ((weightLoss / (patient.initialWeight - patient.targetWeight)) * 100).toFixed(0);
+  const sexLabel = patient.sex === 'Male' ? 'Masculino' : 'Feminino';
 
   const chartData = patient.weightHistory.map(w => ({
-    date: format(new Date(w.date), 'MMM d'),
+    date: format(new Date(w.date), 'd MMM', { locale: ptBR }),
     weight: w.weight,
   }));
 
@@ -90,7 +92,7 @@ export default function PatientProfile() {
         className="mb-4 -ml-2"
       >
         <ArrowLeft className="h-4 w-4 mr-2" />
-        Back to Patients
+        Voltar para Pacientes
       </Button>
 
       {/* Overview Card */}
@@ -107,7 +109,7 @@ export default function PatientProfile() {
                   <StatusBadge status={patient.status} />
                 </div>
                 <p className="text-muted-foreground">
-                  {patient.age} years old • {patient.sex}
+                  {patient.age} anos • {sexLabel}
                 </p>
                 {patient.alertReasons.length > 0 && (
                   <div className="flex items-center gap-1 mt-1 text-sm text-status-warning">
@@ -122,28 +124,28 @@ export default function PatientProfile() {
               <div className="flex items-center gap-2">
                 <Pill className="h-4 w-4 text-muted-foreground" />
                 <div>
-                  <p className="text-xs text-muted-foreground">Medication</p>
+                  <p className="text-xs text-muted-foreground">Medicamento</p>
                   <p className="text-sm font-medium">{patient.medication} {patient.dose}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-muted-foreground" />
                 <div>
-                  <p className="text-xs text-muted-foreground">Week</p>
-                  <p className="text-sm font-medium">Week {weekNum}</p>
+                  <p className="text-xs text-muted-foreground">Semana</p>
+                  <p className="text-sm font-medium">Semana {weekNum}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 <Scale className="h-4 w-4 text-muted-foreground" />
                 <div>
-                  <p className="text-xs text-muted-foreground">Current Weight</p>
+                  <p className="text-xs text-muted-foreground">Peso Atual</p>
                   <p className="text-sm font-medium">{patient.currentWeight} kg</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 <Target className="h-4 w-4 text-muted-foreground" />
                 <div>
-                  <p className="text-xs text-muted-foreground">Adherence</p>
+                  <p className="text-xs text-muted-foreground">Adesão</p>
                   <p className="text-sm font-medium">{patient.adherenceRate}%</p>
                 </div>
               </div>
@@ -154,17 +156,17 @@ export default function PatientProfile() {
           <div className="mt-6 pt-6 border-t border-border">
             <div className="grid grid-cols-3 gap-4 text-center">
               <div>
-                <p className="text-sm text-muted-foreground">Start</p>
+                <p className="text-sm text-muted-foreground">Início</p>
                 <p className="text-lg font-semibold">{patient.initialWeight} kg</p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Lost</p>
+                <p className="text-sm text-muted-foreground">Perdido</p>
                 <p className="text-lg font-semibold text-status-ok">-{weightLoss.toFixed(1)} kg ({weightLossPercent}%)</p>
               </div>
               <div>
-                <p className="text-sm text-muted-foreground">Target</p>
+                <p className="text-sm text-muted-foreground">Meta</p>
                 <p className="text-lg font-semibold">{patient.targetWeight} kg</p>
-                <p className="text-xs text-muted-foreground">{progressToGoal}% to goal</p>
+                <p className="text-xs text-muted-foreground">{progressToGoal}% da meta</p>
               </div>
             </div>
           </div>
@@ -179,7 +181,7 @@ export default function PatientProfile() {
       {/* Actionable Alerts - NEW */}
       {patient.enhancedAlerts && patient.enhancedAlerts.length > 0 && (
         <div className="mb-6 space-y-3">
-          <h2 className="text-lg font-semibold text-foreground">Active Alerts</h2>
+          <h2 className="text-lg font-semibold text-foreground">Alertas Ativos</h2>
           {patient.enhancedAlerts.map(alert => (
             <ActionableAlertCard
               key={alert.id}
@@ -193,7 +195,7 @@ export default function PatientProfile() {
 
       {/* Treatment Journey Section - NEW */}
       <div className="mb-6 space-y-4">
-        <h2 className="text-lg font-semibold text-foreground">Treatment Journey</h2>
+        <h2 className="text-lg font-semibold text-foreground">Jornada de Tratamento</h2>
         <div className="grid gap-4 lg:grid-cols-2">
           <DoseTimeline doseHistory={patient.doseHistory || []} currentDose={patient.dose} />
           <SideEffectFrequency patient={patient} />
@@ -204,7 +206,7 @@ export default function PatientProfile() {
         {/* Weight Chart */}
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle className="text-base">Weight Evolution</CardTitle>
+            <CardTitle className="text-base">Evolução do Peso</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="h-[300px]">
@@ -232,7 +234,7 @@ export default function PatientProfile() {
                     y={patient.targetWeight} 
                     stroke="hsl(var(--status-ok))" 
                     strokeDasharray="5 5"
-                    label={{ value: 'Target', fill: 'hsl(var(--status-ok))', fontSize: 12 }}
+                    label={{ value: 'Meta', fill: 'hsl(var(--status-ok))', fontSize: 12 }}
                   />
                   <Line 
                     type="monotone" 
@@ -250,11 +252,11 @@ export default function PatientProfile() {
         {/* Side Effects */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Side Effects History</CardTitle>
+            <CardTitle className="text-base">Histórico de Efeitos Colaterais</CardTitle>
           </CardHeader>
           <CardContent>
             {patient.sideEffects.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No side effects reported</p>
+              <p className="text-sm text-muted-foreground">Nenhum efeito colateral relatado</p>
             ) : (
               <div className="space-y-3">
                 {patient.sideEffects.map(se => (
@@ -264,7 +266,7 @@ export default function PatientProfile() {
                         {sideEffectLabels[se.type] || se.type}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {format(new Date(se.date), 'MMM d, yyyy')}
+                        {format(new Date(se.date), "d 'de' MMM, yyyy", { locale: ptBR })}
                       </p>
                     </div>
                     <div className={`text-sm font-medium ${
@@ -287,7 +289,7 @@ export default function PatientProfile() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <Activity className="h-4 w-4" />
-            Recent Activity
+            Atividade Recente
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -298,7 +300,7 @@ export default function PatientProfile() {
                 <div>
                   <p className="text-sm text-foreground">{activity.description}</p>
                   <p className="text-xs text-muted-foreground">
-                    {formatDistanceToNow(new Date(activity.date), { addSuffix: true })}
+                    {formatDistanceToNow(new Date(activity.date), { addSuffix: true, locale: ptBR })}
                   </p>
                 </div>
               </div>

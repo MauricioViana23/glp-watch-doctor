@@ -41,7 +41,7 @@ const generateLastCheckIn = (daysAgo: number): string => {
 };
 
 const generateDoseHistory = (
-  medication: 'Ozempic' | 'Wegovy' | 'Mounjaro' | 'Zepbound',
+  medication: 'Ozempic' | 'Wegovy' | 'Mounjaro' | 'Tirzepatide',
   currentDose: string,
   weeksOnTreatment: number
 ): DoseChange[] => {
@@ -49,7 +49,7 @@ const generateDoseHistory = (
     'Ozempic': ['0.25 mg', '0.5 mg', '1.0 mg', '1.7 mg', '2.4 mg'],
     'Wegovy': ['0.25 mg', '0.5 mg', '1.0 mg', '1.7 mg', '2.4 mg'],
     'Mounjaro': ['2.5 mg', '5 mg', '7.5 mg', '10 mg', '12.5 mg', '15 mg'],
-    'Zepbound': ['2.5 mg', '5 mg', '7.5 mg', '10 mg', '12.5 mg', '15 mg'],
+    'Tirzepatide': ['2.5 mg', '5 mg', '7.5 mg', '10 mg', '12.5 mg', '15 mg'],
   };
 
   const doses = doseTitration[medication];
@@ -161,9 +161,9 @@ export const mockPatients: Patient[] = [
     name: 'James Thompson',
     age: 61,
     sex: 'Male',
-    medication: 'Zepbound',
+    medication: 'Tirzepatide',
     dose: '10 mg',
-    doseHistory: generateDoseHistory('Zepbound', '10 mg', 6),
+    doseHistory: generateDoseHistory('Tirzepatide', '10 mg', 6),
     startDate: generateStartDate(6),
     initialWeight: 125.0,
     currentWeight: 120.1,
@@ -237,9 +237,9 @@ export const mockPatients: Patient[] = [
     name: 'David Kim',
     age: 48,
     sex: 'Male',
-    medication: 'Zepbound',
+    medication: 'Tirzepatide',
     dose: '5 mg',
-    doseHistory: generateDoseHistory('Zepbound', '5 mg', 3),
+    doseHistory: generateDoseHistory('Tirzepatide', '5 mg', 3),
     startDate: generateStartDate(3),
     initialWeight: 102.5,
     currentWeight: 100.8,
@@ -314,9 +314,9 @@ export const mockPatients: Patient[] = [
     name: 'William Anderson',
     age: 50,
     sex: 'Male',
-    medication: 'Zepbound',
+    medication: 'Tirzepatide',
     dose: '7.5 mg',
-    doseHistory: generateDoseHistory('Zepbound', '7.5 mg', 5),
+    doseHistory: generateDoseHistory('Tirzepatide', '7.5 mg', 5),
     startDate: generateStartDate(5),
     initialWeight: 115.8,
     currentWeight: 111.2,
@@ -331,6 +331,17 @@ export const mockPatients: Patient[] = [
   },
 ];
 
+const sideEffectTranslations: Record<string, string> = {
+  nausea: 'náusea',
+  vomiting: 'vômito',
+  diarrhea: 'diarreia',
+  constipation: 'constipação',
+  headache: 'dor de cabeça',
+  fatigue: 'fadiga',
+  dizziness: 'tontura',
+  abdominal_pain: 'dor abdominal',
+};
+
 export const generateActivityFeed = (patients: Patient[]): ActivityItem[] => {
   const activities: ActivityItem[] = [];
   
@@ -342,7 +353,7 @@ export const generateActivityFeed = (patients: Patient[]): ActivityItem[] => {
         id: `act-weight-${patient.id}`,
         type: 'weight_logged',
         date: recentWeight.date,
-        description: `Logged weight: ${recentWeight.weight} kg`,
+        description: `Registrou peso: ${recentWeight.weight} kg`,
         patientId: patient.id,
         patientName: patient.name,
       });
@@ -350,11 +361,12 @@ export const generateActivityFeed = (patients: Patient[]): ActivityItem[] => {
     
     // Add side effect activities
     patient.sideEffects.slice(0, 2).forEach((se, idx) => {
+      const translatedType = sideEffectTranslations[se.type] || se.type.replace('_', ' ');
       activities.push({
         id: `act-se-${patient.id}-${idx}`,
         type: 'side_effect_reported',
         date: se.date,
-        description: `Reported ${se.type.replace('_', ' ')} (severity: ${se.severity}/10)`,
+        description: `Relatou ${translatedType} (severidade: ${se.severity}/10)`,
         patientId: patient.id,
         patientName: patient.name,
       });
@@ -365,7 +377,7 @@ export const generateActivityFeed = (patients: Patient[]): ActivityItem[] => {
       id: `act-checkin-${patient.id}`,
       type: 'check_in',
       date: patient.lastCheckIn,
-      description: 'Completed check-in',
+      description: 'Check-in concluído',
       patientId: patient.id,
       patientName: patient.name,
     });
@@ -378,7 +390,7 @@ export const generateActivityFeed = (patients: Patient[]): ActivityItem[] => {
         id: `act-missed-${patient.id}`,
         type: 'missed_dose',
         date: missedDate.toISOString().split('T')[0],
-        description: 'Missed scheduled dose',
+        description: 'Dose não tomada',
         patientId: patient.id,
         patientName: patient.name,
       });

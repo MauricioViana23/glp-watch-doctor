@@ -37,31 +37,31 @@ export default function Dashboard() {
     : 0;
 
   return (
-    <AppLayout title="Dashboard">
+    <AppLayout title="Painel">
       {/* KPI Cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-6">
         <KPICard
-          title="Active Patients"
+          title="Pacientes Ativos"
           value={activePatients}
-          subtitle="Currently on GLP-1 therapy"
+          subtitle="Em terapia GLP-1"
           icon={Users}
         />
         <KPICard
-          title="Avg. Weight Loss"
+          title="Perda de Peso Média"
           value={`${avgWeightLoss}%`}
-          subtitle="From initial weight"
+          subtitle="Desde peso inicial"
           icon={TrendingDown}
         />
         <KPICard
-          title="Adherence Rate"
+          title="Taxa de Adesão"
           value={`${avgAdherence}%`}
-          subtitle="Average across patients"
+          subtitle="Média entre pacientes"
           icon={Target}
         />
         <KPICard
-          title="Patients with Alerts"
+          title="Pacientes com Alertas"
           value={patientsWithAlerts}
-          subtitle={`${alertPercentage}% of total`}
+          subtitle={`${alertPercentage}% do total`}
           icon={AlertTriangle}
         />
       </div>

@@ -28,7 +28,7 @@ const medications: { value: Medication; doses: string[] }[] = [
   { value: 'Ozempic', doses: ['0.25 mg', '0.5 mg', '1.0 mg', '2.0 mg'] },
   { value: 'Wegovy', doses: ['0.25 mg', '0.5 mg', '1.0 mg', '1.7 mg', '2.4 mg'] },
   { value: 'Mounjaro', doses: ['2.5 mg', '5 mg', '7.5 mg', '10 mg', '12.5 mg', '15 mg'] },
-  { value: 'Zepbound', doses: ['2.5 mg', '5 mg', '7.5 mg', '10 mg', '12.5 mg', '15 mg'] },
+  { value: 'Tirzepatide', doses: ['2.5 mg', '5 mg', '7.5 mg', '10 mg', '12.5 mg', '15 mg'] },
 ];
 
 export function AddPatientModal({ open, onOpenChange, onSubmit }: AddPatientModalProps) {
@@ -66,24 +66,24 @@ export function AddPatientModal({ open, onOpenChange, onSubmit }: AddPatientModa
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle>Add New Patient</DialogTitle>
+          <DialogTitle>Adicionar Novo Paciente</DialogTitle>
         </DialogHeader>
         
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2">
-              <Label htmlFor="name">Full Name</Label>
+              <Label htmlFor="name">Nome Completo</Label>
               <Input
                 id="name"
                 value={formData.name || ''}
                 onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                placeholder="Enter patient name"
+                placeholder="Digite o nome do paciente"
                 required
               />
             </div>
             
             <div>
-              <Label htmlFor="age">Age</Label>
+              <Label htmlFor="age">Idade</Label>
               <Input
                 id="age"
                 type="number"
@@ -91,13 +91,13 @@ export function AddPatientModal({ open, onOpenChange, onSubmit }: AddPatientModa
                 max={100}
                 value={formData.age || ''}
                 onChange={e => setFormData(prev => ({ ...prev, age: parseInt(e.target.value) }))}
-                placeholder="Age"
+                placeholder="Idade"
                 required
               />
             </div>
             
             <div>
-              <Label htmlFor="sex">Sex</Label>
+              <Label htmlFor="sex">Sexo</Label>
               <Select
                 value={formData.sex}
                 onValueChange={value => setFormData(prev => ({ ...prev, sex: value as 'Male' | 'Female' }))}
@@ -106,14 +106,14 @@ export function AddPatientModal({ open, onOpenChange, onSubmit }: AddPatientModa
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Female">Female</SelectItem>
-                  <SelectItem value="Male">Male</SelectItem>
+                  <SelectItem value="Female">Feminino</SelectItem>
+                  <SelectItem value="Male">Masculino</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             
             <div>
-              <Label htmlFor="medication">Medication</Label>
+              <Label htmlFor="medication">Medicamento</Label>
               <Select
                 value={formData.medication}
                 onValueChange={value => {
@@ -158,7 +158,7 @@ export function AddPatientModal({ open, onOpenChange, onSubmit }: AddPatientModa
             </div>
             
             <div>
-              <Label htmlFor="initialWeight">Initial Weight (kg)</Label>
+              <Label htmlFor="initialWeight">Peso Inicial (kg)</Label>
               <Input
                 id="initialWeight"
                 type="number"
@@ -167,13 +167,13 @@ export function AddPatientModal({ open, onOpenChange, onSubmit }: AddPatientModa
                 max={250}
                 value={formData.initialWeight || ''}
                 onChange={e => setFormData(prev => ({ ...prev, initialWeight: parseFloat(e.target.value) }))}
-                placeholder="Initial weight"
+                placeholder="Peso inicial"
                 required
               />
             </div>
             
             <div>
-              <Label htmlFor="currentWeight">Current Weight (kg)</Label>
+              <Label htmlFor="currentWeight">Peso Atual (kg)</Label>
               <Input
                 id="currentWeight"
                 type="number"
@@ -182,13 +182,13 @@ export function AddPatientModal({ open, onOpenChange, onSubmit }: AddPatientModa
                 max={250}
                 value={formData.currentWeight || ''}
                 onChange={e => setFormData(prev => ({ ...prev, currentWeight: parseFloat(e.target.value) }))}
-                placeholder="Current weight"
+                placeholder="Peso atual"
                 required
               />
             </div>
             
             <div className="col-span-2">
-              <Label htmlFor="targetWeight">Target Weight (kg)</Label>
+              <Label htmlFor="targetWeight">Peso Meta (kg)</Label>
               <Input
                 id="targetWeight"
                 type="number"
@@ -197,7 +197,7 @@ export function AddPatientModal({ open, onOpenChange, onSubmit }: AddPatientModa
                 max={200}
                 value={formData.targetWeight || ''}
                 onChange={e => setFormData(prev => ({ ...prev, targetWeight: parseFloat(e.target.value) }))}
-                placeholder="Target weight"
+                placeholder="Peso meta"
                 required
               />
             </div>
@@ -205,9 +205,9 @@ export function AddPatientModal({ open, onOpenChange, onSubmit }: AddPatientModa
           
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+              Cancelar
             </Button>
-            <Button type="submit">Add Patient</Button>
+            <Button type="submit">Adicionar Paciente</Button>
           </DialogFooter>
         </form>
       </DialogContent>

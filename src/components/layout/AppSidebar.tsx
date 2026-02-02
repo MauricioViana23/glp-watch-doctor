@@ -15,8 +15,8 @@ import {
 import { Button } from '@/components/ui/button';
 
 const navItems = [
-  { title: 'Dashboard', url: '/dashboard', icon: LayoutDashboard },
-  { title: 'Patients', url: '/patients', icon: Users },
+  { title: 'Painel', url: '/dashboard', icon: LayoutDashboard },
+  { title: 'Pacientes', url: '/patients', icon: Users },
 ];
 
 interface AppSidebarProps {
@@ -33,7 +33,7 @@ export function AppSidebar({ onAddPatient }: AppSidebarProps) {
           </div>
           <div>
             <h1 className="text-base font-semibold text-foreground">GLP-1 Monitor</h1>
-            <p className="text-xs text-muted-foreground">Patient Dashboard</p>
+            <p className="text-xs text-muted-foreground">Painel de Pacientes</p>
           </div>
         </div>
       </SidebarHeader>
@@ -41,7 +41,7 @@ export function AppSidebar({ onAddPatient }: AppSidebarProps) {
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-            Navigation
+            Navegação
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -70,7 +70,7 @@ export function AppSidebar({ onAddPatient }: AppSidebarProps) {
           className="w-full gap-2"
         >
           <UserPlus className="h-4 w-4" />
-          Add Patient
+          Adicionar Paciente
         </Button>
       </SidebarFooter>
     </Sidebar>

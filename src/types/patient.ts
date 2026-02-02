@@ -2,7 +2,7 @@ export type AlertStatus = 'critical' | 'warning' | 'ok';
 
 export type AlertCategory = 'critical' | 'attention' | 'informational';
 
-export type Medication = 'Ozempic' | 'Wegovy' | 'Mounjaro' | 'Zepbound';
+export type Medication = 'Ozempic' | 'Wegovy' | 'Mounjaro' | 'Tirzepatide';
 
 export type SideEffectType = 
   | 'nausea' 

@@ -11,12 +11,12 @@ interface StatusBadgeProps {
 
 const statusConfig: Record<AlertStatus, { label: string; icon: typeof AlertCircle; className: string }> = {
   critical: {
-    label: 'Critical',
+    label: 'Crítico',
     icon: AlertCircle,
     className: 'bg-status-critical-bg text-status-critical border-status-critical/30',
   },
   warning: {
-    label: 'Attention',
+    label: 'Atenção',
     icon: AlertTriangle,
     className: 'bg-status-attention-bg text-status-attention border-status-attention/30',
   },
@@ -53,12 +53,12 @@ interface CategoryBadgeProps {
 
 const categoryConfig: Record<AlertCategory, { label: string; icon: typeof AlertCircle; className: string }> = {
   critical: {
-    label: 'Critical',
+    label: 'Crítico',
     icon: AlertCircle,
     className: 'bg-status-critical text-status-critical-foreground',
   },
   attention: {
-    label: 'Attention',
+    label: 'Atenção',
     icon: AlertTriangle,
     className: 'bg-status-attention text-status-attention-foreground',
   },
