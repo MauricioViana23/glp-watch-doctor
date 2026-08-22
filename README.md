@@ -1,73 +1,83 @@
-# Welcome to your Lovable project
+# GLP-1 Doctor Dashboard
 
-## Project info
+You are building a DESKTOP-FIRST MVP web app.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+IMPORTANT:
+- This is an MVP, not a full product
+- Do NOT add features not explicitly listed
+- Focus on functionality over polish
+- Use mock data (local state or localStorage)
+- No authentication required
+- No mobile optimization required
 
-## How can I edit this code?
+Build a GLP-1 Patient Monitoring Dashboard for doctors.
 
-There are several ways of editing your application.
+CORE GOAL:
+Help doctors quickly identify which GLP-1 patients are doing well and which need attention.
 
-**Use Lovable**
+PAGES (ONLY THESE 3):
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+1) /dashboard
+- KPIs: active patients, average weight loss, adherence rate, % with alerts
+- Section: “Patients needing attention” (top 3–5)
+- Recent activity list
 
-Changes made via Lovable will be committed automatically to this repo.
+2) /patients
+- List view of patients
+- Search by name
+- Filters: Critical, Warning, OK
+- Sort by last update
+- Clicking a row opens patient profile
 
-**Use your preferred IDE**
+3) /patients/:id
+- Patient overview card (name, age, sex, medication, dose, week)
+- Weight evolution line chart
+- Side effects list
+- Recent activity timeline
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+ALERT LOGIC (RULE-BASED, NO AI):
+- No weight recorded for 14+ days → Warning
+- Nausea severity ≥7 in 2+ check-ins → Critical
+- Vomiting recorded → Critical
+- Adherence <80% → Warning
+- Weight loss <0.2kg/week for 4 weeks → Warning
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+ADD PATIENT:
+- Simple modal (single step)
+- Fields: name, age, sex, medication, dose, initial weight, current weight, target weight
 
-Follow these steps:
+OUT OF SCOPE (DO NOT BUILD):
+- Messaging/chat
+- Reports
+- Exports (PDF/Excel)
+- Prescriptions
+- AI recommendations
+- Mobile app
+
+TECH:
+- React + Tailwind-style components
+- Simple layout: sidebar + topbar
+- Desktop only
+
+This project was built with [Lovable](https://lovable.dev).
+
+**Live app**: https://glp-watch-doctor.lovable.app
+
+## Build with Lovable
+
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/51a4fa1f-514f-4316-a01d-d4acc098a12c).
+
+- **Ship faster**: describe what you want to build and Lovable handles the code.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+
+## Development
+
+Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
+git clone <this-repository-url>
+cd <repository-name>
 npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
 npm run dev
 ```
-
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
