@@ -5,6 +5,7 @@ import { PatientAppLayout } from '@/components/patient-app/PatientAppLayout';
 import { CardLabel, IconBadge, SectionCard } from '@/components/patient-app/SectionCard';
 import { PillButton } from '@/components/patient-app/PillButton';
 import { LogSymptomSheet } from '@/components/patient-app/LogSymptomSheet';
+import { ConfirmDoseSheet } from '@/components/patient-app/ConfirmDoseSheet';
 import { Switch } from '@/components/ui/switch';
 import { usePatientApp } from '@/hooks/usePatientApp';
 import {
@@ -21,6 +22,7 @@ import {
 export default function Tratamento() {
   const { data, logSymptom, markDoseTaken, setReminderEnabled } = usePatientApp();
   const [isSymptomSheetOpen, setIsSymptomSheetOpen] = useState(false);
+  const [isDoseSheetOpen, setIsDoseSheetOpen] = useState(false);
 
   const nextDose = getNextDose(data);
   const takenDoses = getTakenDoses(data);
@@ -41,7 +43,7 @@ export default function Tratamento() {
                 </IconBadge>
                 <div className="min-w-0 flex-1">
                   <p className="text-[17px] leading-tight text-foreground">
-                    {formatFullDate(nextDose.date)}
+                    {formatFullDate(nextDose.date)} · {formatDose(nextDose.doseMg)}
                   </p>
                   <p className="mt-1 text-[12px] text-muted-foreground">
                     {formatWeekday(nextDose.date)} – {nextDose.time}
@@ -64,10 +66,7 @@ export default function Tratamento() {
               <PillButton
                 variant="solid"
                 className="mt-4 w-full py-3"
-                onClick={() => {
-                  markDoseTaken(nextDose.id);
-                  toast.success('Dose registrada');
-                }}
+                onClick={() => setIsDoseSheetOpen(true)}
               >
                 Marcar como aplicada
               </PillButton>
@@ -145,6 +144,18 @@ export default function Tratamento() {
           Em caso de sintoma intenso, procure atendimento
         </CardLabel>
       </div>
+
+      <ConfirmDoseSheet
+        open={isDoseSheetOpen}
+        onOpenChange={setIsDoseSheetOpen}
+        dose={nextDose}
+        medication={data.medication}
+        onConfirm={doseMg => {
+          if (!nextDose) return;
+          markDoseTaken(nextDose.id, doseMg);
+          toast.success(`Aplicação de ${formatDose(doseMg)} registrada`);
+        }}
+      />
 
       <LogSymptomSheet
         open={isSymptomSheetOpen}

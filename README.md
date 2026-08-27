@@ -88,7 +88,8 @@ TELAS (SOMENTE ESTAS 4 + tab bar):
 
 3) /app/evolucao
 - KPIs: peso atual, variação, meta
-- Gráfico de peso com tooltip
+- Gráfico com DUAS séries no mesmo eixo de datas: peso (eixo oculto) e dose
+  (eixo próprio à direita, linha em degrau). Sem faixas de fundo.
 - Progresso até a meta
 - Lista de registros + registrar peso
 
@@ -101,7 +102,9 @@ REGISTROS DO PACIENTE:
 - Sintoma: tipo + intensidade 1-10 + observação (a intensidade é o que alimenta
   a regra de alerta do painel do médico: náusea ≥7 em 2+ check-ins → crítico)
 - Peso: um registro por dia
-- Dose aplicada: confirma a dose e agenda a seguinte (+7 dias)
+- Dose aplicada: o paciente escolhe a dose na escada válida do medicamento
+  (vem pré-selecionada a agendada), confirma e a seguinte é agendada em +7 dias
+  com a mesma dose. Sem alerta de desvio — a dose é dele.
 
 FORA DE ESCOPO (NÃO CONSTRUIR):
 - Backend / Supabase / sincronia com o painel do médico

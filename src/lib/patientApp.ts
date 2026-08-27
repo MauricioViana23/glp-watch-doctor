@@ -1,5 +1,13 @@
-import { SideEffectType } from '@/types/patient';
+import { Medication, SideEffectType } from '@/types/patient';
 import { DoseEvent, PatientAppData, SymptomLog } from '@/types/patientApp';
+
+/** Doses válidas de cada medicamento — o paciente escolhe daqui, não digita. */
+export const doseLadder: Record<Medication, number[]> = {
+  Ozempic: [0.25, 0.5, 1, 1.7, 2.4],
+  Wegovy: [0.25, 0.5, 1, 1.7, 2.4],
+  Mounjaro: [2.5, 5, 7.5, 10, 12.5, 15],
+  Tirzepatide: [2.5, 5, 7.5, 10, 12.5, 15],
+};
 
 /**
  * Datas do app são strings YYYY-MM-DD. `new Date('2024-05-10')` seria lida como
@@ -154,6 +162,51 @@ export function getProgramDay(data: PatientAppData, reference?: string): number 
   const start = parseLocalDate(data.program.startDate);
   const days = Math.floor((referenceDate.getTime() - start.getTime()) / (1000 * 60 * 60 * 24)) + 1;
   return Math.min(Math.max(days, 1), data.program.durationDays);
+}
+
+export interface ChartPoint {
+  date: string;
+  label: string;
+  weight: number | null;
+  doseMg: number | null;
+}
+
+/**
+ * Série do gráfico: peso e dose no mesmo eixo de datas.
+ *
+ * Com `includeDoseDates`, as datas de aplicação entram no eixo mesmo sem
+ * pesagem — o peso fica nulo ali (a linha atravessa) e a dose é arrastada para
+ * a frente a partir da última aplicação, porque uma dose vale até a seguinte.
+ * Sem ele, o eixo tem só as pesagens: é o que o gráfico do Resumo quer, já que
+ * lá a dose não aparece e datas vazias só poluiriam o eixo.
+ */
+export function getChartSeries(data: PatientAppData, includeDoseDates = false): ChartPoint[] {
+  const weights = getSortedWeightHistory(data);
+  const taken = getTakenDoses(data);
+
+  const dates = Array.from(
+    new Set([
+      ...weights.map(w => w.date),
+      ...(includeDoseDates ? taken.map(d => d.date) : []),
+    ])
+  ).sort((a, b) => parseLocalDate(a).getTime() - parseLocalDate(b).getTime());
+
+  const weightByDate = new Map(weights.map(w => [w.date, w.weight]));
+  // getTakenDoses vem da mais recente para a mais antiga; inverter deixa a
+  // última aplicação do dia como a que vale, caso haja mais de uma.
+  const doseByDate = new Map([...taken].reverse().map(d => [d.date, d.doseMg]));
+
+  let currentDose: number | null = null;
+
+  return dates.map(date => {
+    if (doseByDate.has(date)) currentDose = doseByDate.get(date)!;
+    return {
+      date,
+      label: formatShortDate(date),
+      weight: weightByDate.get(date) ?? null,
+      doseMg: currentDose,
+    };
+  });
 }
 
 /** 0-100, quanto do caminho até a meta de peso já foi percorrido. */

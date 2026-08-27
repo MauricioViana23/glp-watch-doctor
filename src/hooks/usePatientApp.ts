@@ -67,26 +67,32 @@ export function usePatientApp() {
     }));
   }, []);
 
-  const markDoseTaken = useCallback((doseId: string) => {
+  /** O paciente confirma a aplicação e informa a dose que de fato aplicou. */
+  const markDoseTaken = useCallback((doseId: string, appliedDoseMg: number) => {
     setData(current => {
       const target = current.doses.find(dose => dose.id === doseId);
       if (!target || target.status === 'taken') return current;
 
       const doses = current.doses.map(dose =>
-        dose.id === doseId ? { ...dose, status: 'taken' as const } : dose
+        dose.id === doseId
+          ? { ...dose, doseMg: appliedDoseMg, status: 'taken' as const }
+          : dose
       );
 
-      // Aplicação é semanal: ao confirmar uma dose, já agenda a da semana seguinte.
+      // Aplicação é semanal: ao confirmar uma dose, já agenda a da semana
+      // seguinte, mantendo a dose aplicada agora — o paciente pode trocá-la de
+      // novo na próxima confirmação.
       const nextDate = parseLocalDate(target.date);
       nextDate.setDate(nextDate.getDate() + 7);
       doses.push({
         ...target,
         id: `dose-${Date.now()}`,
+        doseMg: appliedDoseMg,
         date: toDateString(nextDate),
         status: 'scheduled',
       });
 
-      return { ...current, doses };
+      return { ...current, doseMg: appliedDoseMg, doses };
     });
   }, []);
 

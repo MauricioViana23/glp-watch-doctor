@@ -10,6 +10,7 @@ import {
   formatDelta,
   formatFullDate,
   formatNumber,
+  getChartSeries,
   getCurrentWeight,
   getGoalProgress,
   getSortedWeightHistory,
@@ -21,6 +22,7 @@ export default function Evolucao() {
   const [isWeightSheetOpen, setIsWeightSheetOpen] = useState(false);
 
   const history = getSortedWeightHistory(data);
+  const series = getChartSeries(data, true);
   const currentWeight = getCurrentWeight(data);
   const weightChange = getWeightChange(data);
   const goalProgress = getGoalProgress(data);
@@ -65,7 +67,7 @@ export default function Evolucao() {
         </div>
 
         <SectionCard label="Evolução do peso">
-          <WeightChart history={history} height={180} showTooltip />
+          <WeightChart series={series} height={180} showDose showTooltip />
         </SectionCard>
 
         <SectionCard label="Caminho até a meta">

@@ -14,10 +14,10 @@ import {
   formatDose,
   formatFullDate,
   formatWeekday,
+  getChartSeries,
   getLastDose,
   getLatestSymptom,
   getNextDose,
-  getSortedWeightHistory,
   getWeightChange,
 } from '@/lib/patientApp';
 
@@ -27,7 +27,7 @@ export default function Resumo() {
   const [isSymptomSheetOpen, setIsSymptomSheetOpen] = useState(false);
 
   const weightChange = getWeightChange(data);
-  const weightHistory = getSortedWeightHistory(data);
+  const series = getChartSeries(data);
   const lastDose = getLastDose(data);
   const nextDose = getNextDose(data);
   const latestSymptom = getLatestSymptom(data);
@@ -69,7 +69,7 @@ export default function Resumo() {
           </div>
           <p className="mt-1.5 text-[12px] text-muted-foreground">desde o início do programa</p>
           <div className="mt-2">
-            <WeightChart history={weightHistory} hiddenLeadingTicks={1} />
+            <WeightChart series={series} hiddenLeadingTicks={1} />
           </div>
         </SectionCard>
 
@@ -100,7 +100,7 @@ export default function Resumo() {
               </IconBadge>
               <div className="min-w-0 flex-1">
                 <p className="whitespace-nowrap text-[16px] leading-tight text-foreground">
-                  {formatFullDate(nextDose.date)}
+                  {formatFullDate(nextDose.date)} · {formatDose(nextDose.doseMg)}
                 </p>
                 <p className="mt-0.5 text-[12px] text-muted-foreground">
                   {formatWeekday(nextDose.date)} – {nextDose.time}
