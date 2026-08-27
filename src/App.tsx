@@ -11,6 +11,8 @@ import Resumo from "./pages/patient-app/Resumo";
 import Tratamento from "./pages/patient-app/Tratamento";
 import Evolucao from "./pages/patient-app/Evolucao";
 import Perfil from "./pages/patient-app/Perfil";
+import Medico from "./pages/patient-app/Medico";
+import MedicoPaciente from "./pages/patient-app/MedicoPaciente";
 
 const queryClient = new QueryClient();
 
@@ -31,6 +33,10 @@ const App = () => (
           <Route path="/app/tratamento" element={<Tratamento />} />
           <Route path="/app/evolucao" element={<Evolucao />} />
           <Route path="/app/perfil" element={<Perfil />} />
+
+          {/* Visão do médico sobre o que o paciente registrou no app */}
+          <Route path="/medico" element={<Medico />} />
+          <Route path="/medico/:id" element={<MedicoPaciente />} />
 
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />

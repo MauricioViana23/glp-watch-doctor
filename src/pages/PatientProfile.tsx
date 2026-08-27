@@ -17,8 +17,7 @@ import {
   Target, 
   Calendar,
   Activity,
-  AlertCircle,
-  Smartphone
+  AlertCircle
 } from 'lucide-react';
 import { 
   LineChart, 
@@ -33,7 +32,6 @@ import {
 import { format, formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { generateActivityFeed } from '@/data/mockPatients';
-import { patientAppActivities, readPatientAppData } from '@/lib/patientAppBridge';
 import { useMemo } from 'react';
 
 const sideEffectLabels: Record<string, string> = {
@@ -56,10 +54,6 @@ export default function PatientProfile() {
   
   const patientActivities = useMemo(() => {
     if (!patient) return [];
-    // Para o paciente do app a atividade é real: é o que ele registrou.
-    if (patient.source === 'app') {
-      return patientAppActivities(readPatientAppData()).slice(0, 10);
-    }
     const all = generateActivityFeed(rawPatients);
     return all.filter(a => a.patientId === patient.id).slice(0, 10);
   }, [patient, rawPatients]);
@@ -110,15 +104,9 @@ export default function PatientProfile() {
                 <User className="h-7 w-7 text-primary" />
               </div>
               <div>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-2">
                   <h1 className="text-2xl font-bold text-foreground">{patient.name}</h1>
                   <StatusBadge status={patient.status} />
-                  {patient.source === 'app' && (
-                    <span className="flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
-                      <Smartphone className="h-3 w-3" />
-                      Registros do app
-                    </span>
-                  )}
                 </div>
                 <p className="text-muted-foreground">
                   {patient.age} anos • {sexLabel}

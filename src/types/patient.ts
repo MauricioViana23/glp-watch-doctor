@@ -66,8 +66,6 @@ export interface Patient {
   sideEffects: SideEffect[];
   adherenceRate: number; // 0-100
   lastCheckIn: string;
-  /** 'app' quando os dados vêm do que o próprio paciente registrou no app. */
-  source?: 'app';
 }
 
 export interface PatientWithAlert extends Patient {
