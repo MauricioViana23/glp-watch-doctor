@@ -169,44 +169,37 @@ export interface ChartPoint {
   /** Eixo X é temporal: a distância entre pontos tem que ser a distância real. */
   timestamp: number;
   label: string;
-  weight: number | null;
+  weight: number;
   doseMg: number | null;
 }
 
 /**
- * Série do gráfico: peso e dose no mesmo eixo de datas.
- *
- * Com `includeDoseDates`, as datas de aplicação entram no eixo mesmo sem
- * pesagem — o peso fica nulo ali (a linha atravessa) e a dose é arrastada para
- * a frente a partir da última aplicação, porque uma dose vale até a seguinte.
- * Sem ele, o eixo tem só as pesagens: é o que o gráfico do Resumo quer, já que
- * lá a dose não aparece e datas vazias só poluiriam o eixo.
+ * Série do gráfico: uma pesagem por ponto, com a dose que estava valendo
+ * naquela data — a última aplicada até ali, porque uma dose vale até a
+ * seguinte. Fica nula enquanto não houve nenhuma aplicação.
  */
-export function getChartSeries(data: PatientAppData, includeDoseDates = false): ChartPoint[] {
+export function getChartSeries(data: PatientAppData): ChartPoint[] {
   const weights = getSortedWeightHistory(data);
-  const taken = getTakenDoses(data);
+  const taken = sortByDateAsc(data.doses.filter(d => d.status === 'taken'));
 
-  const dates = Array.from(
-    new Set([
-      ...weights.map(w => w.date),
-      ...(includeDoseDates ? taken.map(d => d.date) : []),
-    ])
-  ).sort((a, b) => parseLocalDate(a).getTime() - parseLocalDate(b).getTime());
-
-  const weightByDate = new Map(weights.map(w => [w.date, w.weight]));
-  // getTakenDoses vem da mais recente para a mais antiga; inverter deixa a
-  // última aplicação do dia como a que vale, caso haja mais de uma.
-  const doseByDate = new Map([...taken].reverse().map(d => [d.date, d.doseMg]));
-
+  let doseIndex = 0;
   let currentDose: number | null = null;
 
-  return dates.map(date => {
-    if (doseByDate.has(date)) currentDose = doseByDate.get(date)!;
+  return weights.map(record => {
+    const recordTime = parseLocalDate(record.date).getTime();
+    while (
+      doseIndex < taken.length &&
+      parseLocalDate(taken[doseIndex].date).getTime() <= recordTime
+    ) {
+      currentDose = taken[doseIndex].doseMg;
+      doseIndex += 1;
+    }
+
     return {
-      date,
-      timestamp: parseLocalDate(date).getTime(),
-      label: formatShortDate(date),
-      weight: weightByDate.get(date) ?? null,
+      date: record.date,
+      timestamp: recordTime,
+      label: formatShortDate(record.date),
+      weight: record.weight,
       doseMg: currentDose,
     };
   });

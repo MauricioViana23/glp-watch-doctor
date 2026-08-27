@@ -88,8 +88,9 @@ TELAS (SOMENTE ESTAS 4 + tab bar):
 
 3) /app/evolucao
 - KPIs: peso atual, variação, meta
-- Gráfico com DUAS séries no mesmo eixo de datas: peso (eixo oculto) e dose
-  (eixo próprio à direita, linha em degrau). Sem faixas de fundo.
+- Gráfico de peso, UMA linha só. Em cada ponto: o peso em branco acima e a
+  dose que estava valendo naquela data em cinza abaixo. Sem segunda série,
+  sem segundo eixo, sem faixas de fundo.
 - Progresso até a meta
 - Lista de registros + registrar peso
 
