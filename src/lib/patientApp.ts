@@ -166,6 +166,8 @@ export function getProgramDay(data: PatientAppData, reference?: string): number 
 
 export interface ChartPoint {
   date: string;
+  /** Eixo X é temporal: a distância entre pontos tem que ser a distância real. */
+  timestamp: number;
   label: string;
   weight: number | null;
   doseMg: number | null;
@@ -202,6 +204,7 @@ export function getChartSeries(data: PatientAppData, includeDoseDates = false): 
     if (doseByDate.has(date)) currentDose = doseByDate.get(date)!;
     return {
       date,
+      timestamp: parseLocalDate(date).getTime(),
       label: formatShortDate(date),
       weight: weightByDate.get(date) ?? null,
       doseMg: currentDose,

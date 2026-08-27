@@ -114,8 +114,10 @@ FORA DE ESCOPO (NÃO CONSTRUIR):
 - Prescrição, exames, telemedicina
 
 DADOS:
-- `src/data/mockPatientApp.ts` — datas fixas reproduzindo a referência visual
-  (programa de 60 dias iniciado em 05/04/2024, aplicações semanais às sextas)
+- `src/data/mockPatientApp.ts` — datas relativas a hoje, como o mock do painel
+  do médico: programa de 60 dias, 6 pesagens e aplicações semanais, a última há
+  3 dias. O eixo do gráfico é temporal, então data fixa envelheceria e abriria
+  um vazio entre o mock e qualquer registro novo.
 
 ---
 

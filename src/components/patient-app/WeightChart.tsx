@@ -56,7 +56,15 @@ export function WeightChart({
   showDose = false,
   showTooltip = false,
 }: WeightChartProps) {
-  const ticks = series.slice(hiddenLeadingTicks).map(point => point.label);
+  const ticks = series.slice(hiddenLeadingTicks).map(point => point.timestamp);
+  const labelByTimestamp = new Map(series.map(point => [point.timestamp, point.label]));
+
+  // Um ponto só não define intervalo; abre um dia para cada lado.
+  const oneDay = 24 * 60 * 60 * 1000;
+  const timeDomain: [number, number] =
+    series.length > 1
+      ? [series[0].timestamp, series[series.length - 1].timestamp]
+      : [(series[0]?.timestamp ?? 0) - oneDay, (series[0]?.timestamp ?? 0) + oneDay];
 
   // Quando o primeiro rótulo aparece, ele precisa de folga para não ser cortado.
   const leftMargin = hiddenLeadingTicks > 0 ? 12 : 22;
@@ -93,8 +101,12 @@ export function WeightChart({
           margin={{ top: 10, right: hasDose ? 4 : 22, bottom: 0, left: leftMargin }}
         >
           <XAxis
-            dataKey="label"
+            dataKey="timestamp"
+            type="number"
+            scale="time"
+            domain={timeDomain}
             ticks={ticks}
+            tickFormatter={value => labelByTimestamp.get(value) ?? ''}
             interval={0}
             tickLine={false}
             axisLine={false}
