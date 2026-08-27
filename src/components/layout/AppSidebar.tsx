@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users, UserPlus } from 'lucide-react';
+import { LayoutDashboard, Smartphone, UserPlus, Users } from 'lucide-react';
 import { NavLink } from '@/components/NavLink';
 import {
   Sidebar,
@@ -65,13 +65,20 @@ export function AppSidebar({ onAddPatient }: AppSidebarProps) {
       </SidebarContent>
 
       <SidebarFooter className="border-t border-border p-4">
-        <Button 
+        <Button
           onClick={onAddPatient}
           className="w-full gap-2"
         >
           <UserPlus className="h-4 w-4" />
           Adicionar Paciente
         </Button>
+        <a
+          href="/app"
+          className="flex items-center justify-center gap-2 pt-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <Smartphone className="h-3.5 w-3.5" />
+          Ver app do paciente
+        </a>
       </SidebarFooter>
     </Sidebar>
   );

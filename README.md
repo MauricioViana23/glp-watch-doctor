@@ -59,6 +59,63 @@ TECH:
 - Simple layout: sidebar + topbar
 - Desktop only
 
+---
+
+# App do Paciente (MOBILE-ONLY)
+
+Segunda ponta do mesmo sistema: o paciente registra, o médico acompanha.
+Vive no mesmo projeto, em `/app`, com superfície visual própria (escura).
+
+IMPORTANT:
+- MOBILE-ONLY — em telas grandes continua sendo uma coluna de celular centralizada
+- SEM backend: dados mock + localStorage (nada é enviado a lugar nenhum)
+- Sem autenticação
+- Não compartilha estado com o painel do médico (ainda)
+
+TELAS (SOMENTE ESTAS 4 + tab bar):
+
+1) /app — Resumo
+- Saudação + programa (nome + duração)
+- Evolução do peso: variação acumulada + gráfico de linha
+- Última dose, próxima dose (com estado do lembrete)
+- Último sintoma + botão registrar
+
+2) /app/tratamento
+- Próxima dose, switch de lembrete, "marcar como aplicada"
+- Medicamento e dose atual, dia do programa
+- Histórico de aplicações
+- Sintomas recentes + registrar
+
+3) /app/evolucao
+- KPIs: peso atual, variação, meta
+- Gráfico de peso com tooltip
+- Progresso até a meta
+- Lista de registros + registrar peso
+
+4) /app/perfil
+- Dados do paciente, programa, medicamento, equipe clínica
+- Preferência de lembrete
+- Restaurar dados de demonstração
+
+REGISTROS DO PACIENTE:
+- Sintoma: tipo + intensidade 1-10 + observação (a intensidade é o que alimenta
+  a regra de alerta do painel do médico: náusea ≥7 em 2+ check-ins → crítico)
+- Peso: um registro por dia
+- Dose aplicada: confirma a dose e agenda a seguinte (+7 dias)
+
+FORA DE ESCOPO (NÃO CONSTRUIR):
+- Backend / Supabase / sincronia com o painel do médico
+- Login e cadastro
+- Push notification real (o lembrete é só estado local)
+- Chat com o médico
+- Prescrição, exames, telemedicina
+
+DADOS:
+- `src/data/mockPatientApp.ts` — datas fixas reproduzindo a referência visual
+  (programa de 60 dias iniciado em 05/04/2024, aplicações semanais às sextas)
+
+---
+
 This project was built with [Lovable](https://lovable.dev).
 
 **Live app**: https://glp-watch-doctor.lovable.app

@@ -7,6 +7,10 @@ import Dashboard from "./pages/Dashboard";
 import Patients from "./pages/Patients";
 import PatientProfile from "./pages/PatientProfile";
 import NotFound from "./pages/NotFound";
+import Resumo from "./pages/patient-app/Resumo";
+import Tratamento from "./pages/patient-app/Tratamento";
+import Evolucao from "./pages/patient-app/Evolucao";
+import Perfil from "./pages/patient-app/Perfil";
 
 const queryClient = new QueryClient();
 
@@ -21,6 +25,13 @@ const App = () => (
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/patients" element={<Patients />} />
           <Route path="/patients/:id" element={<PatientProfile />} />
+
+          {/* App do paciente (mobile-only) */}
+          <Route path="/app" element={<Resumo />} />
+          <Route path="/app/tratamento" element={<Tratamento />} />
+          <Route path="/app/evolucao" element={<Evolucao />} />
+          <Route path="/app/perfil" element={<Perfil />} />
+
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
