@@ -2,11 +2,17 @@ import { useState, useEffect, useCallback } from 'react';
 import { Patient, PatientWithAlert, AddPatientFormData } from '@/types/patient';
 import { mockPatients } from '@/data/mockPatients';
 import { calculateAllPatientAlerts } from '@/lib/alertLogic';
+import {
+  PATIENT_APP_STORAGE_KEY,
+  patientAppToPatient,
+  readPatientAppData,
+} from '@/lib/patientAppBridge';
 
 const STORAGE_KEY = 'glp1-patients';
 
 export function usePatients() {
   const [patients, setPatients] = useState<Patient[]>([]);
+  const [appPatient, setAppPatient] = useState<Patient | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   // Load patients from localStorage or use mock data
@@ -34,6 +40,20 @@ export function usePatients() {
     setIsLoading(false);
   }, []);
 
+  // O paciente do app é derivado, não editado aqui: fica em estado separado
+  // para nunca ser gravado no armazenamento do painel e envelhecer lá dentro.
+  useEffect(() => {
+    const load = () => setAppPatient(patientAppToPatient(readPatientAppData()));
+    load();
+
+    // O app do paciente pode estar aberto em outra aba do mesmo navegador.
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === PATIENT_APP_STORAGE_KEY) load();
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
+
   // Save to localStorage whenever patients change
   useEffect(() => {
     if (!isLoading && patients.length > 0) {
@@ -41,7 +61,8 @@ export function usePatients() {
     }
   }, [patients, isLoading]);
 
-  const patientsWithAlerts: PatientWithAlert[] = calculateAllPatientAlerts(patients);
+  const allPatients = appPatient ? [appPatient, ...patients] : patients;
+  const patientsWithAlerts: PatientWithAlert[] = calculateAllPatientAlerts(allPatients);
 
   const addPatient = useCallback((data: AddPatientFormData) => {
     const newPatient: Patient = {
@@ -80,7 +101,7 @@ export function usePatients() {
 
   return {
     patients: patientsWithAlerts,
-    rawPatients: patients,
+    rawPatients: allPatients,
     isLoading,
     addPatient,
     getPatientById,

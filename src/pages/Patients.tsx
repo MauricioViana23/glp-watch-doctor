@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { getWeekNumber } from '@/lib/alertLogic';
 import { AlertStatus } from '@/types/patient';
-import { Search, ChevronRight, ArrowUpDown } from 'lucide-react';
+import { Search, ChevronRight, ArrowUpDown, Smartphone } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
@@ -135,7 +135,15 @@ export default function Patients() {
                 className="grid grid-cols-12 gap-4 px-4 py-3 border-b border-border last:border-0 cursor-pointer transition-colors hover:bg-accent"
               >
                 <div className="col-span-3">
-                  <p className="font-medium text-foreground">{patient.name}</p>
+                  <div className="flex items-center gap-1.5">
+                    <p className="font-medium text-foreground">{patient.name}</p>
+                    {patient.source === 'app' && (
+                      <Smartphone
+                        className="h-3.5 w-3.5 shrink-0 text-primary"
+                        aria-label="Registros vindos do app do paciente"
+                      />
+                    )}
+                  </div>
                   <p className="text-xs text-muted-foreground">
                     {patient.age}a, {sexLabel} • Semana {weekNum}
                   </p>

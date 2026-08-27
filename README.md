@@ -68,9 +68,9 @@ Vive no mesmo projeto, em `/app`, com superfície visual própria (escura).
 
 IMPORTANT:
 - MOBILE-ONLY — em telas grandes continua sendo uma coluna de celular centralizada
-- SEM backend: dados mock + localStorage (nada é enviado a lugar nenhum)
+- SEM backend: dados mock + localStorage (nada sai do navegador)
 - Sem autenticação
-- Não compartilha estado com o painel do médico (ainda)
+- O que o paciente registra APARECE no painel do médico (ver "Ponte" abaixo)
 
 TELAS (SOMENTE ESTAS 4 + tab bar):
 
@@ -113,6 +113,17 @@ FORA DE ESCOPO (NÃO CONSTRUIR):
 - Push notification real (o lembrete é só estado local)
 - Chat com o médico
 - Prescrição, exames, telemedicina
+
+PONTE COM O PAINEL DO MÉDICO (`src/lib/patientAppBridge.ts`):
+- O painel lê o localStorage do app e converte para o `Patient` que ele já usa.
+  O paciente do app entra na lista, no painel e no perfil como qualquer outro,
+  marcado com ícone de celular para o médico saber que aquele dado é real.
+- As regras de alerta existentes passam a rodar sobre dado de verdade: náusea
+  ≥7 em 2+ check-ins registrada no app deixa o paciente Crítico sozinho.
+- A atividade recente dele é real (peso, sintoma, dose), não o feed sintético.
+- É derivado, nunca gravado no armazenamento do painel. Quando o backend
+  entrar, só este arquivo troca de fonte.
+- Sem notificação para o médico ainda — ele vê quando abre a tela.
 
 DADOS:
 - `src/data/mockPatientApp.ts` — datas relativas a hoje, como o mock do painel

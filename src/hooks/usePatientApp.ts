@@ -3,8 +3,7 @@ import { SideEffectType } from '@/types/patient';
 import { PatientAppData } from '@/types/patientApp';
 import { mockPatientApp } from '@/data/mockPatientApp';
 import { parseLocalDate, toDateString } from '@/lib/patientApp';
-
-const STORAGE_KEY = 'glp1-patient-app';
+import { PATIENT_APP_STORAGE_KEY as STORAGE_KEY } from '@/lib/patientAppBridge';
 
 /**
  * Estado do app do paciente. Ainda sem backend: os dados vêm do mock e o que o
