@@ -5,6 +5,8 @@ import { SectionCard } from '@/components/patient-app/SectionCard';
 import { PillButton } from '@/components/patient-app/PillButton';
 import { Switch } from '@/components/ui/switch';
 import { usePatientApp } from '@/hooks/usePatientApp';
+import { signOut } from '@/hooks/useAuth';
+import { useNavigate } from 'react-router-dom';
 import { formatDose, formatFullDate, getProgramDay } from '@/lib/patientApp';
 
 function InfoRow({ label, value }: { label: string; value: ReactNode }) {
@@ -17,7 +19,16 @@ function InfoRow({ label, value }: { label: string; value: ReactNode }) {
 }
 
 export default function Perfil() {
-  const { data, setReminderEnabled, resetData } = usePatientApp();
+  const navigate = useNavigate();
+  const { data, setReminderEnabled } = usePatientApp();
+
+  if (!data) {
+    return (
+      <PatientAppLayout>
+        <p className="pt-10 text-center text-[14px] text-muted-foreground">Carregando...</p>
+      </PatientAppLayout>
+    );
+  }
 
   const initials = data.fullName
     .split(' ')
@@ -87,16 +98,16 @@ export default function Perfil() {
         <PillButton
           variant="ghost"
           className="w-full py-3"
-          onClick={() => {
-            resetData();
-            toast.success('Dados de demonstração restaurados');
+          onClick={async () => {
+            await signOut();
+            navigate('/entrar', { replace: true });
           }}
         >
-          Restaurar dados de demonstração
+          Sair
         </PillButton>
 
         <p className="pb-2 text-center text-[11px] leading-relaxed text-muted-foreground">
-          Versão de demonstração. Os registros ficam apenas neste aparelho.
+          Seus registros ficam na sua conta e vão para a sua equipe clínica.
         </p>
       </div>
     </PatientAppLayout>

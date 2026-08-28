@@ -2,6 +2,8 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { MedicoLayout } from '@/components/patient-app/MedicoLayout';
 import { SectionCard } from '@/components/patient-app/SectionCard';
+import { PillButton } from '@/components/patient-app/PillButton';
+import { signOut } from '@/hooks/useAuth';
 import { AlertPill } from '@/components/patient-app/AlertPill';
 import { useMedicoRoster } from '@/hooks/useMedicoRoster';
 import { getAlertLevel, getAppAlerts, summarisePatient } from '@/lib/patientAppAlerts';
@@ -9,7 +11,7 @@ import { formatDose, getLastDose, formatFullDate } from '@/lib/patientApp';
 
 export default function Medico() {
   const navigate = useNavigate();
-  const roster = useMedicoRoster();
+  const { roster, isLoading, error } = useMedicoRoster();
 
   return (
     <MedicoLayout
@@ -17,6 +19,26 @@ export default function Medico() {
       subtitle={`${roster.length} ${roster.length === 1 ? 'paciente' : 'pacientes'} em programa`}
     >
       <div className="space-y-3">
+        {isLoading && (
+          <SectionCard>
+            <p className="text-[14px] text-muted-foreground">Carregando...</p>
+          </SectionCard>
+        )}
+
+        {error && (
+          <SectionCard>
+            <p className="text-[14px] text-status-critical">{error}</p>
+          </SectionCard>
+        )}
+
+        {!isLoading && !error && roster.length === 0 && (
+          <SectionCard>
+            <p className="text-[14px] leading-relaxed text-muted-foreground">
+              Nenhum paciente ainda. Cadastre o primeiro para começar a acompanhar.
+            </p>
+          </SectionCard>
+        )}
+
         {roster.map(({ id, data }) => {
           const alerts = getAppAlerts(data);
           const level = getAlertLevel(alerts);
@@ -60,6 +82,21 @@ export default function Medico() {
             </button>
           );
         })}
+
+        <PillButton variant="solid" className="w-full py-3" onClick={() => navigate('/medico/novo')}>
+          Cadastrar paciente
+        </PillButton>
+
+        <PillButton
+          variant="ghost"
+          className="w-full py-3"
+          onClick={async () => {
+            await signOut();
+            navigate('/entrar', { replace: true });
+          }}
+        >
+          Sair
+        </PillButton>
       </div>
     </MedicoLayout>
   );

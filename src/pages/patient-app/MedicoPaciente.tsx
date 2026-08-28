@@ -29,10 +29,10 @@ import {
 
 export default function MedicoPaciente() {
   const { id } = useParams<{ id: string }>();
-  const roster = useMedicoRoster();
+  const { roster, isLoading } = useMedicoRoster();
   const entry = roster.find(item => item.id === id);
 
-  if (roster.length === 0) return <MedicoLayout title="Carregando" backTo="/medico">{null}</MedicoLayout>;
+  if (isLoading) return <MedicoLayout title="Carregando" backTo="/medico">{null}</MedicoLayout>;
 
   if (!entry) {
     return (

@@ -1,52 +1,31 @@
-import { useEffect, useState } from 'react';
-import { PatientAppData } from '@/types/patientApp';
-import { mockPatientApp } from '@/data/mockPatientApp';
+import { useCallback, useEffect, useState } from 'react';
+import { PatientRecord, fetchPatients } from '@/lib/patientAppApi';
 
-const STORAGE_KEY = 'glp1-patient-app';
-
-/** Id fixo: nesta versão existe um paciente com app. */
-export const MEDICO_PACIENTE_ID = 'paciente-1';
-
-export interface RosterEntry {
-  id: string;
-  data: PatientAppData;
-}
-
-function readPatientApp(): PatientAppData {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (!stored) return mockPatientApp;
-    const parsed = JSON.parse(stored) as PatientAppData;
-    return {
-      ...mockPatientApp,
-      ...parsed,
-      weightHistory: parsed.weightHistory ?? mockPatientApp.weightHistory,
-      doses: parsed.doses ?? mockPatientApp.doses,
-      symptoms: parsed.symptoms ?? mockPatientApp.symptoms,
-    };
-  } catch {
-    return mockPatientApp;
-  }
-}
+export type RosterEntry = PatientRecord;
 
 /**
- * Pacientes que o médico acompanha, lidos do que foi registrado no app.
- * Sem backend ainda: hoje é um paciente, no localStorage do mesmo navegador.
+ * Pacientes que o médico logado acompanha. Quem decide a lista é o RLS: a
+ * consulta não filtra por médico, o banco é que só devolve os dele.
  */
 export function useMedicoRoster() {
   const [roster, setRoster] = useState<RosterEntry[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const load = () => setRoster([{ id: MEDICO_PACIENTE_ID, data: readPatientApp() }]);
-    load();
-
-    // O app do paciente pode estar aberto em outra aba do mesmo navegador.
-    const handleStorage = (event: StorageEvent) => {
-      if (event.key === STORAGE_KEY) load();
-    };
-    window.addEventListener('storage', handleStorage);
-    return () => window.removeEventListener('storage', handleStorage);
+  const load = useCallback(async () => {
+    try {
+      setRoster(await fetchPatients());
+      setError(null);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Falha ao carregar');
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
 
-  return roster;
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  return { roster, isLoading, error, reload: load };
 }

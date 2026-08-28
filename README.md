@@ -68,9 +68,20 @@ Vive no mesmo projeto, em `/app`, com superfície visual própria (escura).
 
 IMPORTANT:
 - MOBILE-ONLY — em telas grandes continua sendo uma coluna de celular centralizada
-- SEM backend: dados mock + localStorage (nada sai do navegador)
-- Sem autenticação
+- Backend em Supabase (projeto dfyujtcagglvdmabovjd), tabelas com prefixo glp_
+- Login por e-mail e senha; o acesso a dado é todo por RLS
 - O médico acompanha em /medico, dentro do próprio app (ver abaixo)
+
+ENTRADA:
+- /entrar — login e criação de conta
+- /comecar — usuário sem papel: vira médico, ou aguarda um médico cadastrar
+  o e-mail dele (um trigger em auth.users faz o vínculo no primeiro acesso)
+- /medico/novo — o médico cadastra o paciente pelo e-mail
+
+CONFIGURAÇÃO NECESSÁRIA NO SUPABASE:
+- Authentication > Providers > Email: desligar "Confirm email" enquanto não
+  houver SMTP próprio. Com ele ligado, o cadastro não devolve sessão e ninguém
+  entra, porque o e-mail de confirmação depende de SMTP configurado.
 
 TELAS (SOMENTE ESTAS 4 + tab bar):
 

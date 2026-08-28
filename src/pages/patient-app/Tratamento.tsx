@@ -24,6 +24,14 @@ export default function Tratamento() {
   const [isSymptomSheetOpen, setIsSymptomSheetOpen] = useState(false);
   const [isDoseSheetOpen, setIsDoseSheetOpen] = useState(false);
 
+  if (!data) {
+    return (
+      <PatientAppLayout>
+        <p className="pt-10 text-center text-[14px] text-muted-foreground">Carregando...</p>
+      </PatientAppLayout>
+    );
+  }
+
   const nextDose = getNextDose(data);
   const takenDoses = getTakenDoses(data);
   const symptoms = getSortedSymptoms(data).slice(0, 4);

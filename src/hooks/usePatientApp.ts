@@ -1,117 +1,109 @@
 import { useCallback, useEffect, useState } from 'react';
 import { SideEffectType } from '@/types/patient';
 import { PatientAppData } from '@/types/patientApp';
-import { mockPatientApp } from '@/data/mockPatientApp';
 import { parseLocalDate, toDateString } from '@/lib/patientApp';
-
-const STORAGE_KEY = 'glp1-patient-app';
+import {
+  confirmDose,
+  fetchPatients,
+  insertSymptom,
+  setReminder,
+  upsertWeight,
+} from '@/lib/patientAppApi';
+import { useAuth } from '@/hooks/useAuth';
 
 /**
- * Estado do app do paciente. Ainda sem backend: os dados vêm do mock e o que o
- * paciente registra fica no localStorage do próprio aparelho.
+ * Estado do app do paciente, vindo do Supabase.
+ *
+ * Cada escrita vai ao banco e depois recarrega — o volume é pequeno (uma
+ * pessoa, algumas dezenas de linhas) e assim a tela nunca mostra um estado
+ * otimista que o banco recusou.
  */
 export function usePatientApp() {
-  const [data, setData] = useState<PatientAppData>(mockPatientApp);
+  const { patientId } = useAuth();
+  const [data, setData] = useState<PatientAppData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored) as PatientAppData;
-        setData({
-          ...mockPatientApp,
-          ...parsed,
-          weightHistory: parsed.weightHistory ?? mockPatientApp.weightHistory,
-          doses: parsed.doses ?? mockPatientApp.doses,
-          symptoms: parsed.symptoms ?? mockPatientApp.symptoms,
-        });
-      } catch {
-        setData(mockPatientApp);
-      }
+  const load = useCallback(async () => {
+    if (!patientId) {
+      setData(null);
+      setIsLoading(false);
+      return;
     }
-    setIsLoading(false);
-  }, []);
+    try {
+      const patients = await fetchPatients();
+      const mine = patients.find(p => p.id === patientId) ?? null;
+      setData(mine?.data ?? null);
+      setError(null);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Falha ao carregar');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [patientId]);
 
   useEffect(() => {
-    if (isLoading) return;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  }, [data, isLoading]);
+    void load();
+  }, [load]);
 
   const logSymptom = useCallback(
-    (symptom: { type: SideEffectType; severity: number; notes?: string }) => {
-      setData(current => ({
-        ...current,
-        symptoms: [
-          {
-            id: `sym-${Date.now()}`,
-            type: symptom.type,
-            severity: symptom.severity,
-            date: toDateString(new Date()),
-            notes: symptom.notes?.trim() || undefined,
-          },
-          ...current.symptoms,
-        ],
-      }));
+    async (symptom: { type: SideEffectType; severity: number; notes?: string }) => {
+      if (!patientId) return;
+      await insertSymptom(patientId, { ...symptom, date: toDateString(new Date()) });
+      await load();
     },
-    []
+    [patientId, load]
   );
 
-  const logWeight = useCallback((weight: number, date = toDateString(new Date())) => {
-    setData(current => ({
-      ...current,
-      weightHistory: [
-        ...current.weightHistory.filter(record => record.date !== date),
-        { date, weight },
-      ],
-    }));
-  }, []);
+  const logWeight = useCallback(
+    async (weight: number, date = toDateString(new Date())) => {
+      if (!patientId) return;
+      await upsertWeight(patientId, date, weight);
+      await load();
+    },
+    [patientId, load]
+  );
 
-  /** O paciente confirma a aplicação e informa a dose que de fato aplicou. */
-  const markDoseTaken = useCallback((doseId: string, appliedDoseMg: number) => {
-    setData(current => {
-      const target = current.doses.find(dose => dose.id === doseId);
-      if (!target || target.status === 'taken') return current;
+  const markDoseTaken = useCallback(
+    async (doseId: string, appliedDoseMg: number) => {
+      if (!patientId || !data) return;
+      const dose = data.doses.find(d => d.id === doseId);
+      if (!dose) return;
 
-      const doses = current.doses.map(dose =>
-        dose.id === doseId
-          ? { ...dose, doseMg: appliedDoseMg, status: 'taken' as const }
-          : dose
+      // Aplicação é semanal: ao confirmar, já agenda a da semana seguinte.
+      const next = parseLocalDate(dose.date);
+      next.setDate(next.getDate() + 7);
+
+      await confirmDose(
+        patientId,
+        doseId,
+        appliedDoseMg,
+        data.medication,
+        toDateString(next),
+        dose.time
       );
+      await load();
+    },
+    [patientId, data, load]
+  );
 
-      // Aplicação é semanal: ao confirmar uma dose, já agenda a da semana
-      // seguinte, mantendo a dose aplicada agora — o paciente pode trocá-la de
-      // novo na próxima confirmação.
-      const nextDate = parseLocalDate(target.date);
-      nextDate.setDate(nextDate.getDate() + 7);
-      doses.push({
-        ...target,
-        id: `dose-${Date.now()}`,
-        doseMg: appliedDoseMg,
-        date: toDateString(nextDate),
-        status: 'scheduled',
-      });
-
-      return { ...current, doseMg: appliedDoseMg, doses };
-    });
-  }, []);
-
-  const setReminderEnabled = useCallback((enabled: boolean) => {
-    setData(current => ({ ...current, reminderEnabled: enabled }));
-  }, []);
-
-  const resetData = useCallback(() => {
-    localStorage.removeItem(STORAGE_KEY);
-    setData(mockPatientApp);
-  }, []);
+  const setReminderEnabled = useCallback(
+    async (enabled: boolean) => {
+      if (!patientId) return;
+      await setReminder(patientId, enabled);
+      await load();
+    },
+    [patientId, load]
+  );
 
   return {
     data,
     isLoading,
+    error,
+    reload: load,
     logSymptom,
     logWeight,
     markDoseTaken,
     setReminderEnabled,
-    resetData,
   };
 }

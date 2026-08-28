@@ -21,6 +21,14 @@ export default function Evolucao() {
   const { data, logWeight } = usePatientApp();
   const [isWeightSheetOpen, setIsWeightSheetOpen] = useState(false);
 
+  if (!data) {
+    return (
+      <PatientAppLayout>
+        <p className="pt-10 text-center text-[14px] text-muted-foreground">Carregando...</p>
+      </PatientAppLayout>
+    );
+  }
+
   const history = getSortedWeightHistory(data);
   const series = getChartSeries(data);
   const currentWeight = getCurrentWeight(data);
