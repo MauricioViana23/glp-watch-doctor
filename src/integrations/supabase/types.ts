@@ -1,3 +1,9 @@
+// Tipos do banco do app do paciente (GLP-1).
+//
+// O projeto Supabase é compartilhado com outro produto, cujas tabelas usam o
+// prefixo `ph_app_v1_`. Aqui ficam apenas as tabelas `glp_*`, para o schema do
+// outro produto não vazar para dentro deste repositório.
+
 export type Json =
   | string
   | number
@@ -7,14 +13,208 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.1"
+    PostgrestVersion: "14.17"
   }
   public: {
     Tables: {
-      [_ in never]: never
+      glp_doctors: {
+        Row: {
+          clinic_name: string | null
+          created_at: string
+          full_name: string
+          id: string
+        }
+        Insert: {
+          clinic_name?: string | null
+          created_at?: string
+          full_name: string
+          id: string
+        }
+        Update: {
+          clinic_name?: string | null
+          created_at?: string
+          full_name?: string
+          id?: string
+        }
+        Relationships: []
+      }
+      glp_patients: {
+        Row: {
+          age: number | null
+          created_at: string
+          doctor_id: string
+          dose_mg: number
+          email: string
+          full_name: string
+          id: string
+          initial_weight: number
+          medication: string
+          program_duration_days: number
+          program_name: string
+          program_start_date: string
+          reminder_enabled: boolean
+          sex: string | null
+          target_weight: number
+          user_id: string | null
+        }
+        Insert: {
+          age?: number | null
+          created_at?: string
+          doctor_id: string
+          dose_mg: number
+          email: string
+          full_name: string
+          id?: string
+          initial_weight: number
+          medication: string
+          program_duration_days?: number
+          program_name?: string
+          program_start_date?: string
+          reminder_enabled?: boolean
+          sex?: string | null
+          target_weight: number
+          user_id?: string | null
+        }
+        Update: {
+          age?: number | null
+          created_at?: string
+          doctor_id?: string
+          dose_mg?: number
+          email?: string
+          full_name?: string
+          id?: string
+          initial_weight?: number
+          medication?: string
+          program_duration_days?: number
+          program_name?: string
+          program_start_date?: string
+          reminder_enabled?: boolean
+          sex?: string | null
+          target_weight?: number
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "glp_patients_doctor_id_fkey"
+            columns: ["doctor_id"]
+            isOneToOne: false
+            referencedRelation: "glp_doctors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      glp_weight_records: {
+        Row: {
+          created_at: string
+          id: string
+          patient_id: string
+          recorded_on: string
+          weight: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          patient_id: string
+          recorded_on: string
+          weight: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          patient_id?: string
+          recorded_on?: string
+          weight?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "glp_weight_records_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "glp_patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      glp_symptoms: {
+        Row: {
+          created_at: string
+          id: string
+          notes: string | null
+          patient_id: string
+          recorded_on: string
+          severity: number
+          type: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          notes?: string | null
+          patient_id: string
+          recorded_on: string
+          severity: number
+          type: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          notes?: string | null
+          patient_id?: string
+          recorded_on?: string
+          severity?: number
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "glp_symptoms_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "glp_patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      glp_doses: {
+        Row: {
+          created_at: string
+          dose_mg: number
+          id: string
+          medication: string
+          patient_id: string
+          scheduled_for: string
+          status: string
+          time_of_day: string
+        }
+        Insert: {
+          created_at?: string
+          dose_mg: number
+          id?: string
+          medication: string
+          patient_id: string
+          scheduled_for: string
+          status: string
+          time_of_day?: string
+        }
+        Update: {
+          created_at?: string
+          dose_mg?: number
+          id?: string
+          medication?: string
+          patient_id?: string
+          scheduled_for?: string
+          status?: string
+          time_of_day?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "glp_doses_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "glp_patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -112,40 +312,6 @@ export type TablesUpdate<
       }
       ? U
       : never
-    : never
-
-export type Enums<
-  DefaultSchemaEnumNameOrOptions extends
-    | keyof DefaultSchema["Enums"]
-    | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
-  }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
-> = DefaultSchemaEnumNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
-}
-  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
-  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
-    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
-    : never
-
-export type CompositeTypes<
-  PublicCompositeTypeNameOrOptions extends
-    | keyof DefaultSchema["CompositeTypes"]
-    | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
-    schema: keyof DatabaseWithoutInternals
-  }
-    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
-> = PublicCompositeTypeNameOrOptions extends {
-  schema: keyof DatabaseWithoutInternals
-}
-  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
-  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
-    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
     : never
 
 export const Constants = {
